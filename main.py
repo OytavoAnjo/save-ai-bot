@@ -2652,11 +2652,17 @@ def _baixar_main_github() -> bytes | None:
                "/main/main.py")
         req = urllib.request.Request(
             url, headers={"User-Agent": "SaveAiBot/1.0"})
-    try:
-        with urllib.request.urlopen(req, timeout=30) as resp:
-            return resp.read()
-    except Exception:
-        return None
+    ultimo_erro = None
+    for _ in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                return resp.read()
+        except Exception as e:
+            ultimo_erro = e
+            time.sleep(2)
+    print(f"auto-update: falha ao baixar do GitHub: {ultimo_erro}",
+          flush=True)
+    return None
 
 
 def verificar_atualizacao(conn=None, avisar_dono=False) -> str:
