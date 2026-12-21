@@ -2636,7 +2636,7 @@ AJUDA = TEXTOS["pt"]["help"]
 
 # --------------------------------- auto-atualização pelo GitHub (dono)
 GITHUB_REPO = "OytavoAnjo/save-ai-bot"
-AUTO_UPDATE_VERSAO = 1797868327
+AUTO_UPDATE_VERSAO = 1797868507
 
 
 def _baixar_main_github() -> bytes | None:
@@ -2682,7 +2682,7 @@ def _baixar_main_github() -> bytes | None:
             time.sleep(2)
     print(f"auto-update: falha ao baixar do GitHub: {ultimo_erro}",
           flush=True)
-    return dados or None
+    return None  # incompleto: nunca aplicar pedaço
 
 
 def verificar_atualizacao(conn=None, avisar_dono=False) -> str:
