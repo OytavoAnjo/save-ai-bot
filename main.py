@@ -2652,17 +2652,36 @@ def _baixar_main_github() -> bytes | None:
                "/main/main.py")
         req = urllib.request.Request(
             url, headers={"User-Agent": "SaveAiBot/1.0"})
+    # baixa em pedaços com Range: o proxy corta arquivo grande
+    dados = b""
     ultimo_erro = None
-    for _ in range(3):
+    for _ in range(30):
+        cabecalhos = dict(req.headers)
+        if dados:
+            cabecalhos["Range"] = f"bytes={len(dados)}-"
+        pedido = urllib.request.Request(req.full_url,
+                                        headers=cabecalhos)
         try:
-            with urllib.request.urlopen(req, timeout=30) as resp:
-                return resp.read()
+            with urllib.request.urlopen(pedido, timeout=30) as resp:
+                total = resp.headers.get("Content-Range", "")
+                pedaco = resp.read()
+                dados += pedaco
+                if "/" in total:
+                    esperado = int(total.rsplit("/", 1)[1])
+                    if len(dados) >= esperado:
+                        return dados[:esperado]
+                    continue
+                return dados
         except Exception as e:
+            parcial = getattr(e, "partial", None)
+            if parcial:
+                dados += parcial
+                continue
             ultimo_erro = e
             time.sleep(2)
     print(f"auto-update: falha ao baixar do GitHub: {ultimo_erro}",
           flush=True)
-    return None
+    return dados or None
 
 
 def verificar_atualizacao(conn=None, avisar_dono=False) -> str:
