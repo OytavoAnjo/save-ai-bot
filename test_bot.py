@@ -53,7 +53,7 @@ bot.send = lambda chat_id, text, botoes=None: enviadas.append((chat_id, text, bo
 respostas["getChat"] = {"ok": True, "result": {"has_protected_content": True}}
 chamadas.clear(); enviadas.clear()
 ok = bot.trazer_do_link(1, "canalprotegido", 10)
-check("protegido recusado", not ok and any("protegido" in t for _, t, _ in enviadas))
+check("protegido recusado", not ok and any("protegido" in t.lower() for _, t, _ in enviadas))
 check("protegido não copia", not any(m == "copyMessage" for m, _ in chamadas))
 
 # canal público: copia
@@ -157,7 +157,7 @@ def update_texto(user_id, texto, lang="pt-BR"):
 enviadas.clear()
 bot.tratar_update(conn, update_texto(300, "/start"))
 check("usuário comum se cadastra e vê menu com botões",
-      enviadas and enviadas[-1][2] and "Save Aí" in enviadas[-1][1])
+      enviadas and enviadas[-1][2] and "SAVE AÍ" in enviadas[-1][1])
 
 enviadas.clear()
 bot.tratar_update(conn, update_texto(300, "/login"))
@@ -212,8 +212,34 @@ check("callback troca idioma", bot.idioma_de(conn, 301) == "es")
 enviadas.clear()
 bot.tratar_update(conn, update_texto(301, "/suporte preciso de ajuda"))
 check("suporte abre e notifica dono",
-      any("Chamado" in t or "Ticket" in t for _, t, _ in enviadas)
+      any("CHAMADO" in t or "TICKET" in t for _, t, _ in enviadas)
       and any(chat == 777 for chat, _, _ in enviadas))
+
+# --- layout novo: botões curtos, voltar, edição da mesma mensagem
+bp = bot.botoes_planos("pt")
+check("planos um por linha + voltar",
+      len(bp) == 4 and all(len(linha) == 1 for linha in bp)
+      and "BRONZE" in bp[0][0]["text"] and "R$ 9,90" in bp[0][0]["text"]
+      and bp[-1][0]["callback_data"] == "menu:voltar")
+check("menu tem ajuda e suporte",
+      any(b["callback_data"] == "menu:ajuda"
+          for linha in bot.botoes_menu("pt") for b in linha))
+check("10 idiomas com as mesmas chaves e rótulos",
+      all(set(bot.TEXTOS[c]) == set(bot.TEXTOS["pt"]) for c in bot.IDIOMAS)
+      and all(c in bot.ROTULOS for c in bot.IDIOMAS))
+check("meu plano tem barra de uso",
+      "▰" in bot.texto_meu_plano(conn, 100, "pt")
+      or "▱" in bot.texto_meu_plano(conn, 100, "pt"))
+chamadas.clear()
+bot.tratar_update(conn, {"callback_query": {
+    "id": "cb2", "data": "menu:planos",
+    "from": {"id": 300, "language_code": "pt"},
+    "message": {"message_id": 99,
+                "chat": {"id": 300, "type": "private"}}}})
+check("navegação edita a mesma mensagem",
+      any(m == "editMessageText" and "PLANOS" in (pl or {}).get("text", "")
+          for m, pl in chamadas))
+
 
 print()
 if falhas:

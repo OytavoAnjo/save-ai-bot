@@ -58,226 +58,1450 @@ IDIOMAS = {
 }
 
 # Mensagens principais nos 10 idiomas. Fallback: pt.
+# Identidade visual: 📥 Save Aí, divisória ━, cards com emoji por plano.
 TEXTOS = {
     "pt": {
-        "menu": "Oi! Eu sou o <b>Save Aí</b> 📥\nManda o link de uma mensagem de canal/grupo <b>público</b> (<code>https://t.me/canal/123</code>), ou <code>@canal 123</code>, ou encaminha a mídia aqui que eu devolvo como arquivo pra salvar.",
-        "help": "Como usar:\n• Link público: <code>https://t.me/canal/123</code>\n• <code>@canal 123</code>\n• Encaminha a mídia aqui, que eu devolvo como arquivo\n\nComandos: /mypremium (seu plano), /upgrade (planos), /language (idioma), /status (suas solicitações), /suporte (ajuda), /myid.\nCanal/grupo privado ou com salvamento bloqueado pelo dono eu não consigo trazer.",
-        "plans": "Planos do Save Aí:\n• <b>FREE</b> — grátis, 2 arquivos/dia\n• <b>BRONZE</b> — R$ 9,90/mês, 20 arquivos/dia\n• <b>SILVER</b> — R$ 19,90/mês, 100 arquivos/dia\n• <b>GOLD</b> — R$ 39,90/mês, arquivos ilimitados\n\nPra assinar: /buy bronze, /buy silver ou /buy gold.",
-        "quota": "Sua cota de hoje acabou ({limite} arquivos/dia no seu plano). 😕\nEla renova à meia-noite (horário de Brasília), ou faz upgrade com /upgrade pra baixar mais hoje.",
-        "error": "Não consegui trazer essa mensagem. 😕\nPode ser ID inexistente, mensagem sem mídia, ou arquivo/áudio (a prévia pública só mostra foto e vídeo). Nesse caso, encaminha a mídia aqui que eu devolvo como arquivo.",
-        "support": "Pra falar com o suporte, manda: <code>/suporte sua mensagem</code>",
-        "support_opened": "Chamado #{id} aberto ✅ A administração foi avisada e responde por aqui.",
-        "private": "Esse link é de canal/grupo <b>privado</b> (t.me/c/... ou convite), e esse eu não consigo trazer.\nSó funciona com canal/grupo público: <code>https://t.me/canal/123</code>",
-        "protected": "Esse canal/grupo tem o conteúdo protegido pelo dono (salvamento bloqueado), então não consigo trazer mídia dele.",
-        "unavailable": "Essa função não faz parte desta versão do Save Aí. Aqui não há login de conta do Telegram nem acesso a conteúdo privado/protegido — só mídia de canal/grupo público.",
-        "checkout_missing": "O checkout do plano {plano} ainda não foi configurado. 😕\nSua referência é <code>{referencia}</code>. Fala com o suporte (/suporte) pra concluir a assinatura.",
-        "buy_intro": "Plano <b>{plano}</b> — R$ {preco}/mês.\nReferência: <code>{referencia}</code>\nPaga aqui: {url}\nAssim que o pagamento for confirmado, seu plano é ativado por 30 dias.",
-        "searching": "Buscando… 🔎",
-        "done": "📥 Pronto — toca e segura na mídia pra salvar.",
-        "only_id": "Só o número do ID não diz de qual canal é a mídia. 😅 Manda o link completo ou <code>@canal {id}</code>.",
-        "not_found": "Não achei esse canal/grupo público. Confere se o nome está certo e se ele é público mesmo.",
-        "choose_language": "Escolhe seu idioma:",
-        "myplan": "Seu plano: <b>{plano}</b>\nUsado hoje: {usado} de {limite} arquivos\nValidade: {validade}",
-        "cancelled": "Operações pendentes canceladas: {n}.",
-        "status_empty": "Você ainda não tem solicitações.",
+        "menu": """📥 <b>SAVE AÍ</b>
+<i>Baixe fotos, vídeos e arquivos de canais e grupos públicos — direto aqui, sem sair do Telegram.</i>
+━━━━━━━━━━━━━━
+<b>Como funciona?</b> Manda um destes:
+
+🔗 <b>Link da mensagem</b>
+<code>https://t.me/canal/123</code>
+
+⌨️ <b>Canal + número da mensagem</b>
+<code>@canal 123</code>
+
+📤 <b>Mídia encaminhada</b>
+Encaminha a foto ou o vídeo aqui que eu devolvo como arquivo, prontinho pra salvar.
+━━━━━━━━━━━━━━
+👇 <i>Ou escolhe uma opção no menu abaixo:</i>""",
+        "help": """❓ <b>AJUDA — SAVE AÍ</b>
+<i>Três jeitos de baixar, você escolhe:</i>
+━━━━━━━━━━━━━━
+🔗 <b>1. Link público</b>
+<code>https://t.me/canal/123</code>
+
+⌨️ <b>2. Canal + número</b>
+<code>@canal 123</code>
+
+📤 <b>3. Encaminhar a mídia</b>
+Encaminha aqui que eu devolvo como arquivo pra salvar.
+━━━━━━━━━━━━━━
+<b>Comandos</b>
+<blockquote>/mypremium — seu plano e uso de hoje
+/upgrade — ver e assinar planos
+/language — trocar o idioma
+/status — suas solicitações
+/suporte — falar com a gente
+/myid — seu ID do Telegram</blockquote>
+🔒 <i>Canal/grupo privado ou com salvamento bloqueado pelo dono eu não consigo trazer — só conteúdo público.</i>""",
+        "plans": """💎 <b>PLANOS SAVE AÍ</b>
+<i>Mais arquivos por dia, sem complicação.</i>
+━━━━━━━━━━━━━━
+🆓 <b>FREE</b> · grátis
+📁 <b>2</b> arquivos por dia
+
+🥉 <b>BRONZE</b> · <b>R$ 9,90/mês</b>
+📁 <b>20</b> arquivos por dia
+
+🥈 <b>SILVER</b> · <b>R$ 19,90/mês</b>
+📁 <b>100</b> arquivos por dia
+
+👑 <b>GOLD</b> · <b>R$ 39,90/mês</b>
+♾️ Arquivos <b>ilimitados</b>
+━━━━━━━━━━━━━━
+🗓️ Plano pago vale por <b>30 dias</b> e a cota renova todo dia à meia-noite.
+👇 <i>Toca num plano pra assinar:</i>""",
+        "quota": """⏳ <b>COTA DE HOJE ACABOU</b>
+━━━━━━━━━━━━━━
+Você já usou os <b>{limite} arquivos</b> de hoje no seu plano. 😕
+
+🌙 A cota renova <b>à meia-noite</b> (horário de Brasília).
+🚀 Quer baixar mais hoje? Faz upgrade pra um plano maior:""",
+        "error": """😕 <b>NÃO CONSEGUI TRAZER</b>
+━━━━━━━━━━━━━━
+Pode ser que o número da mensagem não exista, que ela não tenha mídia, ou que seja arquivo/áudio (a prévia pública só mostra foto e vídeo).
+
+💡 <i>Dica: encaminha a mídia aqui que eu devolvo como arquivo pra salvar.</i>""",
+        "support": """🆘 <b>SUPORTE SAVE AÍ</b>
+<i>Precisou de ajuda? A gente responde por aqui mesmo.</i>
+━━━━━━━━━━━━━━
+Manda sua mensagem assim:
+
+<code>/suporte sua mensagem aqui</code>
+
+💬 Descreve o problema com calma — se for sobre um download, cola o link que você tentou usar.""",
+        "support_opened": """✅ <b>CHAMADO #{id} ABERTO</b>
+━━━━━━━━━━━━━━
+A administração foi avisada e responde por aqui. 💬
+<i>Enquanto isso, pode continuar usando o bot normalmente.</i>""",
+        "private": """🔒 <b>ESSE LINK É PRIVADO</b>
+━━━━━━━━━━━━━━
+Links de canal/grupo privado (<code>t.me/c/...</code> ou convite) eu não consigo trazer.
+
+✅ Só funciona com canal/grupo <b>público</b>, assim:
+<code>https://t.me/canal/123</code>""",
+        "protected": """🛡️ <b>CONTEÚDO PROTEGIDO</b>
+━━━━━━━━━━━━━━
+Esse canal/grupo tem o salvamento bloqueado pelo dono, então não consigo trazer mídia dele. 😕
+
+💡 <i>Tenta um canal/grupo público sem essa proteção.</i>""",
+        "unavailable": """🚫 <b>FUNÇÃO INDISPONÍVEL</b>
+━━━━━━━━━━━━━━
+Essa função não faz parte desta versão do Save Aí.
+
+Aqui não há login de conta do Telegram nem acesso a conteúdo privado/protegido — só mídia de canal/grupo <b>público</b>. 📥""",
+        "checkout_missing": """🧾 <b>QUASE LÁ!</b>
+━━━━━━━━━━━━━━
+O checkout do plano <b>{plano}</b> ainda não foi configurado. 😕
+
+🔖 Sua referência: <code>{referencia}</code>
+
+💬 Chama o suporte aqui embaixo, manda essa referência, que a gente conclui sua assinatura.""",
+        "buy_intro": """🛒 <b>ASSINAR {plano}</b>
+━━━━━━━━━━━━━━
+💎 Plano: <b>{plano}</b>
+💰 Valor: <b>R$ {preco}/mês</b>
+🗓️ Validade: <b>30 dias</b> após a confirmação
+🔖 Referência: <code>{referencia}</code>
+━━━━━━━━━━━━━━
+👇 <i>Toca no botão pra pagar. Assim que o pagamento for confirmado, seu plano é ativado automaticamente.</i>""",
+        "searching": """🔎 <b>Buscando sua mídia…</b> ⏳""",
+        "done": """✅ <b>Pronto!</b> 📥 Toca e segura na mídia pra salvar.""",
+        "only_id": """🤔 <b>FALTOU O CANAL</b>
+━━━━━━━━━━━━━━
+Só o número do ID não diz de qual canal é a mídia. 😅
+
+Manda o link completo ou assim:
+<code>@canal {id}</code>""",
+        "not_found": """🔍 <b>CANAL NÃO ENCONTRADO</b>
+━━━━━━━━━━━━━━
+Não achei esse canal/grupo público. 😕
+
+Confere se o nome está certinho e se ele é <b>público</b> mesmo, depois tenta de novo.""",
+        "choose_language": """🌐 <b>IDIOMA</b>
+<i>Escolhe o idioma do bot:</i>
+━━━━━━━━━━━━━━""",
+        "myplan": """👤 <b>MEU PLANO</b>
+━━━━━━━━━━━━━━
+{emoji} Plano atual: <b>{plano}</b>
+
+📊 Uso de hoje: <b>{usado} de {limite}</b> arquivos
+{barra}
+
+🗓️ Validade: <b>{validade}</b>
+━━━━━━━━━━━━━━
+<i>A cota renova todo dia à meia-noite (horário de Brasília).</i>""",
+        "cancelled": """🧹 <b>Limpeza feita!</b> Operações pendentes canceladas: <b>{n}</b>.""",
+        "status_empty": """📋 <b>SUAS SOLICITAÇÕES</b>
+━━━━━━━━━━━━━━
+Você ainda não tem solicitações por aqui. 📭
+
+<i>Manda um link público ou encaminha uma mídia pra começar!</i>""",
+        "myid": """🪪 <b>SEU ID DO TELEGRAM</b>
+━━━━━━━━━━━━━━
+<code>{id}</code>
+
+<i>Toca no número pra copiar.</i>""",
     },
     "en": {
-        "menu": "Hi! I'm <b>Save Aí</b> 📥\nSend a link from a <b>public</b> channel/group (<code>https://t.me/channel/123</code>), or <code>@channel 123</code>, or forward the media here and I'll send it back as a file to save.",
-        "help": "How to use:\n• Public link: <code>https://t.me/channel/123</code>\n• <code>@channel 123</code>\n• Forward media here and I'll return it as a file\n\nCommands: /mypremium (your plan), /upgrade (plans), /language, /status (your requests), /suporte (support), /myid.\nI can't fetch from private channels/groups or ones with saving blocked by the owner.",
-        "plans": "Save Aí plans:\n• <b>FREE</b> — free, 2 files/day\n• <b>BRONZE</b> — R$ 9.90/month, 20 files/day\n• <b>SILVER</b> — R$ 19.90/month, 100 files/day\n• <b>GOLD</b> — R$ 39.90/month, unlimited files\n\nTo subscribe: /buy bronze, /buy silver or /buy gold.",
-        "quota": "Your quota for today is over ({limite} files/day on your plan). 😕\nIt renews at midnight (Brasília time), or upgrade with /upgrade to download more today.",
-        "error": "I couldn't fetch that message. 😕\nThe ID may not exist, the message may have no media, or it's a file/audio (the public preview only shows photos and videos). In that case, forward the media here and I'll return it as a file.",
-        "support": "To contact support, send: <code>/suporte your message</code>",
-        "support_opened": "Ticket #{id} opened ✅ The admin team was notified and will reply here.",
-        "private": "That link is from a <b>private</b> channel/group (t.me/c/... or invite), and I can't fetch those.\nOnly public channels/groups work: <code>https://t.me/channel/123</code>",
-        "protected": "That channel/group has protected content (saving blocked by the owner), so I can't fetch media from it.",
-        "unavailable": "That feature is not part of this version of Save Aí. There is no Telegram account login or access to private/protected content here — only media from public channels/groups.",
-        "checkout_missing": "Checkout for the {plano} plan is not configured yet. 😕\nYour reference is <code>{referencia}</code>. Contact support (/suporte) to finish subscribing.",
-        "buy_intro": "Plan <b>{plano}</b> — R$ {preco}/month.\nReference: <code>{referencia}</code>\nPay here: {url}\nOnce payment is confirmed, your plan is active for 30 days.",
-        "searching": "Searching… 🔎",
-        "done": "📥 Done — press and hold the media to save it.",
-        "only_id": "The ID number alone doesn't say which channel it is. 😅 Send the full link or <code>@channel {id}</code>.",
-        "not_found": "I couldn't find that public channel/group. Check the name and that it's really public.",
-        "choose_language": "Choose your language:",
-        "myplan": "Your plan: <b>{plano}</b>\nUsed today: {usado} of {limite} files\nValid until: {validade}",
-        "cancelled": "Pending operations cancelled: {n}.",
-        "status_empty": "You have no requests yet.",
+        "menu": """📥 <b>SAVE AÍ</b>
+<i>Download photos, videos and files from public channels and groups — right here, without leaving Telegram.</i>
+━━━━━━━━━━━━━━
+<b>How it works:</b> send one of these:
+
+🔗 <b>Message link</b>
+<code>https://t.me/channel/123</code>
+
+⌨️ <b>Channel + message number</b>
+<code>@channel 123</code>
+
+📤 <b>Forwarded media</b>
+Forward the photo or video here and I'll send it back as a file, ready to save.
+━━━━━━━━━━━━━━
+👇 <i>Or pick an option from the menu below:</i>""",
+        "help": """❓ <b>HELP — SAVE AÍ</b>
+<i>Three ways to download, your choice:</i>
+━━━━━━━━━━━━━━
+🔗 <b>1. Public link</b>
+<code>https://t.me/channel/123</code>
+
+⌨️ <b>2. Channel + number</b>
+<code>@channel 123</code>
+
+📤 <b>3. Forward the media</b>
+Forward it here and I'll return it as a file to save.
+━━━━━━━━━━━━━━
+<b>Commands</b>
+<blockquote>/mypremium — your plan and today's usage
+/upgrade — view and subscribe to plans
+/language — change language
+/status — your requests
+/suporte — talk to us
+/myid — your Telegram ID</blockquote>
+🔒 <i>I can't fetch from private channels/groups or ones with saving blocked by the owner — public content only.</i>""",
+        "plans": """💎 <b>SAVE AÍ PLANS</b>
+<i>More files per day, no hassle.</i>
+━━━━━━━━━━━━━━
+🆓 <b>FREE</b> · free
+📁 <b>2</b> files per day
+
+🥉 <b>BRONZE</b> · <b>R$ 9.90/month</b>
+📁 <b>20</b> files per day
+
+🥈 <b>SILVER</b> · <b>R$ 19.90/month</b>
+📁 <b>100</b> files per day
+
+👑 <b>GOLD</b> · <b>R$ 39.90/month</b>
+♾️ <b>Unlimited</b> files
+━━━━━━━━━━━━━━
+🗓️ Paid plans last <b>30 days</b> and the quota renews daily at midnight.
+👇 <i>Tap a plan to subscribe:</i>""",
+        "quota": """⏳ <b>TODAY'S QUOTA IS OVER</b>
+━━━━━━━━━━━━━━
+You've used today's <b>{limite} files</b> on your plan. 😕
+
+🌙 The quota renews <b>at midnight</b> (Brasília time).
+🚀 Want more today? Upgrade to a bigger plan:""",
+        "error": """😕 <b>COULDN'T FETCH THAT</b>
+━━━━━━━━━━━━━━
+The message number may not exist, it may have no media, or it's a file/audio (the public preview only shows photos and videos).
+
+💡 <i>Tip: forward the media here and I'll return it as a file to save.</i>""",
+        "support": """🆘 <b>SAVE AÍ SUPPORT</b>
+<i>Need help? We reply right here.</i>
+━━━━━━━━━━━━━━
+Send your message like this:
+
+<code>/suporte your message here</code>
+
+💬 Describe the problem — if it's about a download, paste the link you tried.""",
+        "support_opened": """✅ <b>TICKET #{id} OPENED</b>
+━━━━━━━━━━━━━━
+The admin team was notified and will reply here. 💬
+<i>Meanwhile, keep using the bot as usual.</i>""",
+        "private": """🔒 <b>THAT LINK IS PRIVATE</b>
+━━━━━━━━━━━━━━
+Links from private channels/groups (<code>t.me/c/...</code> or invites) can't be fetched.
+
+✅ Only <b>public</b> channels/groups work, like this:
+<code>https://t.me/channel/123</code>""",
+        "protected": """🛡️ <b>PROTECTED CONTENT</b>
+━━━━━━━━━━━━━━
+That channel/group has saving blocked by the owner, so I can't fetch media from it. 😕
+
+💡 <i>Try a public channel/group without that protection.</i>""",
+        "unavailable": """🚫 <b>FEATURE UNAVAILABLE</b>
+━━━━━━━━━━━━━━
+That feature is not part of this version of Save Aí.
+
+There is no Telegram account login or access to private/protected content here — only media from <b>public</b> channels/groups. 📥""",
+        "checkout_missing": """🧾 <b>ALMOST THERE!</b>
+━━━━━━━━━━━━━━
+Checkout for the <b>{plano}</b> plan is not configured yet. 😕
+
+🔖 Your reference: <code>{referencia}</code>
+
+💬 Contact support below with this reference and we'll finish your subscription.""",
+        "buy_intro": """🛒 <b>SUBSCRIBE TO {plano}</b>
+━━━━━━━━━━━━━━
+💎 Plan: <b>{plano}</b>
+💰 Price: <b>R$ {preco}/month</b>
+🗓️ Valid: <b>30 days</b> after confirmation
+🔖 Reference: <code>{referencia}</code>
+━━━━━━━━━━━━━━
+👇 <i>Tap the button to pay. Once payment is confirmed, your plan activates automatically.</i>""",
+        "searching": """🔎 <b>Searching for your media…</b> ⏳""",
+        "done": """✅ <b>Done!</b> 📥 Press and hold the media to save it.""",
+        "only_id": """🤔 <b>WHICH CHANNEL?</b>
+━━━━━━━━━━━━━━
+The ID number alone doesn't say which channel it is. 😅
+
+Send the full link or like this:
+<code>@channel {id}</code>""",
+        "not_found": """🔍 <b>CHANNEL NOT FOUND</b>
+━━━━━━━━━━━━━━
+I couldn't find that public channel/group. 😕
+
+Check the name is right and that it's really <b>public</b>, then try again.""",
+        "choose_language": """🌐 <b>LANGUAGE</b>
+<i>Choose the bot language:</i>
+━━━━━━━━━━━━━━""",
+        "myplan": """👤 <b>MY PLAN</b>
+━━━━━━━━━━━━━━
+{emoji} Current plan: <b>{plano}</b>
+
+📊 Used today: <b>{usado} of {limite}</b> files
+{barra}
+
+🗓️ Valid until: <b>{validade}</b>
+━━━━━━━━━━━━━━
+<i>The quota renews daily at midnight (Brasília time).</i>""",
+        "cancelled": """🧹 <b>Cleaned up!</b> Pending operations cancelled: <b>{n}</b>.""",
+        "status_empty": """📋 <b>YOUR REQUESTS</b>
+━━━━━━━━━━━━━━
+You have no requests yet. 📭
+
+<i>Send a public link or forward some media to get started!</i>""",
+        "myid": """🪪 <b>YOUR TELEGRAM ID</b>
+━━━━━━━━━━━━━━
+<code>{id}</code>
+
+<i>Tap the number to copy.</i>""",
     },
     "es": {
-        "menu": "¡Hola! Soy <b>Save Aí</b> 📥\nEnvía el enlace de un canal/grupo <b>público</b> (<code>https://t.me/canal/123</code>), o <code>@canal 123</code>, o reenvía el medio aquí y te lo devuelvo como archivo para guardar.",
-        "help": "Cómo usar:\n• Enlace público: <code>https://t.me/canal/123</code>\n• <code>@canal 123</code>\n• Reenvía el medio aquí y lo devuelvo como archivo\n\nComandos: /mypremium (tu plan), /upgrade (planes), /language (idioma), /status (tus solicitudes), /suporte (soporte), /myid.\nNo puedo traer de canales/grupos privados ni con guardado bloqueado por el dueño.",
-        "plans": "Planes de Save Aí:\n• <b>FREE</b> — gratis, 2 archivos/día\n• <b>BRONZE</b> — R$ 9,90/mes, 20 archivos/día\n• <b>SILVER</b> — R$ 19,90/mes, 100 archivos/día\n• <b>GOLD</b> — R$ 39,90/mes, archivos ilimitados\n\nPara suscribirte: /buy bronze, /buy silver o /buy gold.",
-        "quota": "Tu cuota de hoy se acabó ({limite} archivos/día en tu plan). 😕\nSe renueva a medianoche (hora de Brasilia), o mejora con /upgrade para bajar más hoy.",
-        "error": "No pude traer ese mensaje. 😕\nPuede que el ID no exista, que no tenga medio, o que sea archivo/audio (la vista previa pública solo muestra foto y video). En ese caso, reenvía el medio aquí y lo devuelvo como archivo.",
-        "support": "Para hablar con soporte, envía: <code>/suporte tu mensaje</code>",
-        "support_opened": "Ticket #{id} abierto ✅ La administración fue avisada y responde por aquí.",
-        "private": "Ese enlace es de un canal/grupo <b>privado</b> (t.me/c/... o invitación), y no puedo traerlo.\nSolo funciona con canal/grupo público: <code>https://t.me/canal/123</code>",
-        "protected": "Ese canal/grupo tiene el contenido protegido por el dueño (guardado bloqueado), así que no puedo traer medios de ahí.",
-        "unavailable": "Esa función no forma parte de esta versión de Save Aí. Aquí no hay inicio de sesión de cuenta de Telegram ni acceso a contenido privado/protegido — solo medios de canal/grupo público.",
-        "checkout_missing": "El pago del plan {plano} aún no está configurado. 😕\nTu referencia es <code>{referencia}</code>. Habla con soporte (/suporte) para completar la suscripción.",
-        "buy_intro": "Plan <b>{plano}</b> — R$ {preco}/mes.\nReferencia: <code>{referencia}</code>\nPaga aquí: {url}\nCuando se confirme el pago, tu plan se activa por 30 días.",
-        "searching": "Buscando… 🔎",
-        "done": "📥 Listo — mantén presionado el medio para guardarlo.",
-        "only_id": "Solo el número de ID no dice de qué canal es. 😅 Envía el enlace completo o <code>@canal {id}</code>.",
-        "not_found": "No encontré ese canal/grupo público. Revisa el nombre y que sea público de verdad.",
-        "choose_language": "Elige tu idioma:",
-        "myplan": "Tu plan: <b>{plano}</b>\nUsado hoy: {usado} de {limite} archivos\nValidez: {validade}",
-        "cancelled": "Operaciones pendientes canceladas: {n}.",
-        "status_empty": "Aún no tienes solicitudes.",
+        "menu": """📥 <b>SAVE AÍ</b>
+<i>Descarga fotos, videos y archivos de canales y grupos públicos — aquí mismo, sin salir de Telegram.</i>
+━━━━━━━━━━━━━━
+<b>¿Cómo funciona?</b> Envía uno de estos:
+
+🔗 <b>Enlace del mensaje</b>
+<code>https://t.me/canal/123</code>
+
+⌨️ <b>Canal + número del mensaje</b>
+<code>@canal 123</code>
+
+📤 <b>Medio reenviado</b>
+Reenvía la foto o el video aquí y te lo devuelvo como archivo, listo para guardar.
+━━━━━━━━━━━━━━
+👇 <i>O elige una opción del menú:</i>""",
+        "help": """❓ <b>AYUDA — SAVE AÍ</b>
+<i>Tres formas de descargar, tú eliges:</i>
+━━━━━━━━━━━━━━
+🔗 <b>1. Enlace público</b>
+<code>https://t.me/canal/123</code>
+
+⌨️ <b>2. Canal + número</b>
+<code>@canal 123</code>
+
+📤 <b>3. Reenviar el medio</b>
+Reenvíalo aquí y lo devuelvo como archivo para guardar.
+━━━━━━━━━━━━━━
+<b>Comandos</b>
+<blockquote>/mypremium — tu plan y uso de hoy
+/upgrade — ver y suscribir planes
+/language — cambiar idioma
+/status — tus solicitudes
+/suporte — hablar con nosotros
+/myid — tu ID de Telegram</blockquote>
+🔒 <i>No puedo traer de canales/grupos privados ni con guardado bloqueado por el dueño — solo contenido público.</i>""",
+        "plans": """💎 <b>PLANES SAVE AÍ</b>
+<i>Más archivos por día, sin complicaciones.</i>
+━━━━━━━━━━━━━━
+🆓 <b>FREE</b> · gratis
+📁 <b>2</b> archivos por día
+
+🥉 <b>BRONZE</b> · <b>R$ 9,90/mes</b>
+📁 <b>20</b> archivos por día
+
+🥈 <b>SILVER</b> · <b>R$ 19,90/mes</b>
+📁 <b>100</b> archivos por día
+
+👑 <b>GOLD</b> · <b>R$ 39,90/mes</b>
+♾️ Archivos <b>ilimitados</b>
+━━━━━━━━━━━━━━
+🗓️ El plan pago dura <b>30 días</b> y la cuota se renueva cada día a medianoche.
+👇 <i>Toca un plan para suscribirte:</i>""",
+        "quota": """⏳ <b>CUOTA DE HOY AGOTADA</b>
+━━━━━━━━━━━━━━
+Ya usaste los <b>{limite} archivos</b> de hoy en tu plan. 😕
+
+🌙 La cuota se renueva <b>a medianoche</b> (hora de Brasilia).
+🚀 ¿Quieres más hoy? Mejora a un plan mayor:""",
+        "error": """😕 <b>NO PUDE TRAERLO</b>
+━━━━━━━━━━━━━━
+Puede que el número del mensaje no exista, que no tenga medio, o que sea archivo/audio (la vista previa pública solo muestra foto y video).
+
+💡 <i>Consejo: reenvía el medio aquí y lo devuelvo como archivo para guardar.</i>""",
+        "support": """🆘 <b>SOPORTE SAVE AÍ</b>
+<i>¿Necesitas ayuda? Respondemos por aquí.</i>
+━━━━━━━━━━━━━━
+Envía tu mensaje así:
+
+<code>/suporte tu mensaje aquí</code>
+
+💬 Describe el problema — si es sobre una descarga, pega el enlace que intentaste.""",
+        "support_opened": """✅ <b>TICKET #{id} ABIERTO</b>
+━━━━━━━━━━━━━━
+La administración fue avisada y responde por aquí. 💬
+<i>Mientras tanto, sigue usando el bot normalmente.</i>""",
+        "private": """🔒 <b>ESE ENLACE ES PRIVADO</b>
+━━━━━━━━━━━━━━
+Los enlaces de canal/grupo privado (<code>t.me/c/...</code> o invitación) no los puedo traer.
+
+✅ Solo funciona con canal/grupo <b>público</b>, así:
+<code>https://t.me/canal/123</code>""",
+        "protected": """🛡️ <b>CONTENIDO PROTEGIDO</b>
+━━━━━━━━━━━━━━
+Ese canal/grupo tiene el guardado bloqueado por el dueño, así que no puedo traer medios de ahí. 😕
+
+💡 <i>Prueba un canal/grupo público sin esa protección.</i>""",
+        "unavailable": """🚫 <b>FUNCIÓN NO DISPONIBLE</b>
+━━━━━━━━━━━━━━
+Esa función no forma parte de esta versión de Save Aí.
+
+Aquí no hay inicio de sesión de cuenta de Telegram ni acceso a contenido privado/protegido — solo medios de canal/grupo <b>público</b>. 📥""",
+        "checkout_missing": """🧾 <b>¡CASI LISTO!</b>
+━━━━━━━━━━━━━━
+El pago del plan <b>{plano}</b> aún no está configurado. 😕
+
+🔖 Tu referencia: <code>{referencia}</code>
+
+💬 Habla con soporte aquí abajo con esa referencia y completamos tu suscripción.""",
+        "buy_intro": """🛒 <b>SUSCRIBIR {plano}</b>
+━━━━━━━━━━━━━━
+💎 Plan: <b>{plano}</b>
+💰 Valor: <b>R$ {preco}/mes</b>
+🗓️ Validez: <b>30 días</b> tras la confirmación
+🔖 Referencia: <code>{referencia}</code>
+━━━━━━━━━━━━━━
+👇 <i>Toca el botón para pagar. Cuando se confirme el pago, tu plan se activa automáticamente.</i>""",
+        "searching": """🔎 <b>Buscando tu medio…</b> ⏳""",
+        "done": """✅ <b>¡Listo!</b> 📥 Mantén presionado el medio para guardarlo.""",
+        "only_id": """🤔 <b>¿QUÉ CANAL?</b>
+━━━━━━━━━━━━━━
+Solo el número de ID no dice de qué canal es. 😅
+
+Envía el enlace completo o así:
+<code>@canal {id}</code>""",
+        "not_found": """🔍 <b>CANAL NO ENCONTRADO</b>
+━━━━━━━━━━━━━━
+No encontré ese canal/grupo público. 😕
+
+Revisa que el nombre esté bien y que sea <b>público</b> de verdad, y prueba de nuevo.""",
+        "choose_language": """🌐 <b>IDIOMA</b>
+<i>Elige el idioma del bot:</i>
+━━━━━━━━━━━━━━""",
+        "myplan": """👤 <b>MI PLAN</b>
+━━━━━━━━━━━━━━
+{emoji} Plan actual: <b>{plano}</b>
+
+📊 Uso de hoy: <b>{usado} de {limite}</b> archivos
+{barra}
+
+🗓️ Validez: <b>{validade}</b>
+━━━━━━━━━━━━━━
+<i>La cuota se renueva cada día a medianoche (hora de Brasilia).</i>""",
+        "cancelled": """🧹 <b>¡Limpieza hecha!</b> Operaciones pendientes canceladas: <b>{n}</b>.""",
+        "status_empty": """📋 <b>TUS SOLICITUDES</b>
+━━━━━━━━━━━━━━
+Aún no tienes solicitudes. 📭
+
+<i>¡Envía un enlace público o reenvía un medio para empezar!</i>""",
+        "myid": """🪪 <b>TU ID DE TELEGRAM</b>
+━━━━━━━━━━━━━━
+<code>{id}</code>
+
+<i>Toca el número para copiar.</i>""",
     },
     "it": {
-        "menu": "Ciao! Sono <b>Save Aí</b> 📥\nInvia il link di un canale/gruppo <b>pubblico</b> (<code>https://t.me/canale/123</code>), oppure <code>@canale 123</code>, o inoltra il media qui e te lo rimando come file da salvare.",
-        "help": "Come usarlo:\n• Link pubblico: <code>https://t.me/canale/123</code>\n• <code>@canale 123</code>\n• Inoltra il media qui e lo rimando come file\n\nComandi: /mypremium (il tuo piano), /upgrade (piani), /language (lingua), /status (le tue richieste), /suporte (supporto), /myid.\nNon posso prendere da canali/gruppi privati o con salvataggio bloccato dal proprietario.",
-        "plans": "Piani Save Aí:\n• <b>FREE</b> — gratis, 2 file/giorno\n• <b>BRONZE</b> — R$ 9,90/mese, 20 file/giorno\n• <b>SILVER</b> — R$ 19,90/mese, 100 file/giorno\n• <b>GOLD</b> — R$ 39,90/mese, file illimitati\n\nPer abbonarti: /buy bronze, /buy silver o /buy gold.",
-        "quota": "La tua quota di oggi è finita ({limite} file/giorno nel tuo piano). 😕\nSi rinnova a mezzanotte (ora di Brasilia), oppure fai upgrade con /upgrade.",
-        "error": "Non sono riuscito a prendere quel messaggio. 😕\nForse l'ID non esiste, non c'è media, o è un file/audio (l'anteprima pubblica mostra solo foto e video). In quel caso inoltra il media qui e lo rimando come file.",
-        "support": "Per il supporto, invia: <code>/suporte il tuo messaggio</code>",
-        "support_opened": "Ticket #{id} aperto ✅ L'amministrazione è stata avvisata e risponde qui.",
-        "private": "Quel link è di un canale/gruppo <b>privato</b> (t.me/c/... o invito) e non posso prenderlo.\nFunziona solo con canale/gruppo pubblico: <code>https://t.me/canale/123</code>",
-        "protected": "Quel canale/gruppo ha contenuti protetti dal proprietario (salvataggio bloccato), quindi non posso prendere media da lì.",
-        "unavailable": "Questa funzione non fa parte di questa versione di Save Aí. Qui non c'è login dell'account Telegram né accesso a contenuti privati/protetti — solo media da canale/gruppo pubblico.",
-        "checkout_missing": "Il checkout del piano {plano} non è ancora configurato. 😕\nIl tuo riferimento è <code>{referencia}</code>. Contatta il supporto (/suporte) per completare l'abbonamento.",
-        "buy_intro": "Piano <b>{plano}</b> — R$ {preco}/mese.\nRiferimento: <code>{referencia}</code>\nPaga qui: {url}\nAppena il pagamento è confermato, il piano è attivo per 30 giorni.",
-        "searching": "Cerco… 🔎",
-        "done": "📥 Fatto — tieni premuto il media per salvarlo.",
-        "only_id": "Il solo numero ID non dice di quale canale è. 😅 Invia il link completo o <code>@canale {id}</code>.",
-        "not_found": "Non ho trovato quel canale/gruppo pubblico. Controlla il nome e che sia davvero pubblico.",
-        "choose_language": "Scegli la tua lingua:",
-        "myplan": "Il tuo piano: <b>{plano}</b>\nUsati oggi: {usado} di {limite} file\nValido fino a: {validade}",
-        "cancelled": "Operazioni in attesa annullate: {n}.",
-        "status_empty": "Non hai ancora richieste.",
+        "menu": """📥 <b>SAVE AÍ</b>
+<i>Scarica foto, video e file da canali e gruppi pubblici — proprio qui, senza uscire da Telegram.</i>
+━━━━━━━━━━━━━━
+<b>Come funziona?</b>
+
+🔗 <b>Link del messaggio</b>
+<code>https://t.me/canal/123</code>
+
+⌨️ <b>Canale + numero del messaggio</b>
+<code>@canal 123</code>
+
+📤 <b>Media inoltrato</b>
+Inoltra qui la foto o il video e te lo rimando come file, pronto da salvare.
+━━━━━━━━━━━━━━
+👇 <i>Oppure scegli un'opzione dal menu:</i>""",
+        "help": """❓ <b>AIUTO — SAVE AÍ</b>
+<i>Tre modi per scaricare, scegli tu:</i>
+━━━━━━━━━━━━━━
+🔗 <b>1. Link del messaggio</b>
+<code>https://t.me/canal/123</code>
+
+⌨️ <b>2. Canale + numero del messaggio</b>
+<code>@canal 123</code>
+
+📤 <b>3. Media inoltrato</b>
+Inoltralo qui e lo rimando come file da salvare.
+━━━━━━━━━━━━━━
+<blockquote>/mypremium — il tuo piano e l'uso di oggi
+/upgrade — vedere e abbonarsi ai piani
+/language — cambiare lingua
+/status — le tue richieste
+/suporte — parlare con noi
+/myid — il tuo ID Telegram</blockquote>
+🔒 <i>Non posso prendere da canali/gruppi privati o con salvataggio bloccato dal proprietario — solo contenuti pubblici.</i>""",
+        "plans": """💎 <b>PIANI SAVE AÍ</b>
+<i>Più file al giorno, senza complicazioni.</i>
+━━━━━━━━━━━━━━
+🆓 <b>FREE</b> · gratis
+📁 <b>2</b> file al giorno
+
+🥉 <b>BRONZE</b> · <b>R$ 9,90/mese</b>
+📁 <b>20</b> file al giorno
+
+🥈 <b>SILVER</b> · <b>R$ 19,90/mese</b>
+📁 <b>100</b> file al giorno
+
+👑 <b>GOLD</b> · <b>R$ 39,90/mese</b>
+♾️ File <b>illimitati</b>
+━━━━━━━━━━━━━━
+🗓️ Il piano a pagamento dura <b>30 giorni</b> e la quota si rinnova ogni giorno a mezzanotte.
+👇 <i>Tocca un piano per abbonarti:</i>""",
+        "quota": """⏳ <b>QUOTA DI OGGI FINITA</b>
+━━━━━━━━━━━━━━
+Hai già usato i <b>{limite} file</b> di oggi del tuo piano. 😕
+
+🌙 La quota si rinnova <b>a mezzanotte</b> (ora di Brasilia).
+🚀 Vuoi di più oggi? Passa a un piano più grande:""",
+        "error": """😕 <b>NON SONO RIUSCITO A PRENDERLO</b>
+━━━━━━━━━━━━━━
+Forse il numero del messaggio non esiste, non c'è media, o è un file/audio (l'anteprima pubblica mostra solo foto e video).
+
+💡 <i>Consiglio: inoltra il media qui e lo rimando come file da salvare.</i>""",
+        "support": """🆘 <b>SUPPORTO SAVE AÍ</b>
+<i>Ti serve aiuto? Rispondiamo proprio qui.</i>
+━━━━━━━━━━━━━━
+Invia il tuo messaggio così:
+
+<code>/suporte il tuo messaggio</code>
+
+💬 Descrivi il problema — se riguarda un download, incolla il link che hai provato.""",
+        "support_opened": """✅ <b>TICKET #{id} APERTO</b>
+━━━━━━━━━━━━━━
+L'amministrazione è stata avvisata e risponde qui. 💬
+<i>Nel frattempo continua a usare il bot normalmente.</i>""",
+        "private": """🔒 <b>QUEL LINK È PRIVATO</b>
+━━━━━━━━━━━━━━
+I link di canale/gruppo privato (<code>t.me/c/...</code> o invito) non posso prenderli.
+
+✅ Funziona solo con canale/gruppo <b>pubblico</b>, così:
+<code>https://t.me/canal/123</code>""",
+        "protected": """🛡️ <b>CONTENUTO PROTETTO</b>
+━━━━━━━━━━━━━━
+Quel canale/gruppo ha il salvataggio bloccato dal proprietario, quindi non posso prendere media da lì. 😕
+
+💡 <i>Prova un canale/gruppo pubblico senza quella protezione.</i>""",
+        "unavailable": """🚫 <b>FUNZIONE NON DISPONIBILE</b>
+━━━━━━━━━━━━━━
+Questa funzione non fa parte di questa versione di Save Aí.
+
+Qui non c'è login dell'account Telegram né accesso a contenuti privati/protetti — solo media da canale/gruppo <b>pubblico</b>. 📥""",
+        "checkout_missing": """🧾 <b>QUASI FATTO!</b>
+━━━━━━━━━━━━━━
+Il checkout del piano <b>{plano}</b> non è ancora configurato. 😕
+
+🔖 Riferimento: <code>{referencia}</code>
+
+💬 Contatta il supporto qui sotto con questo riferimento e completiamo il tuo abbonamento.""",
+        "buy_intro": """🛒 <b>ABBONATI A {plano}</b>
+━━━━━━━━━━━━━━
+💎 Piano: <b>{plano}</b>
+💰 Prezzo: <b>R$ {preco}/mese</b>
+🗓️ Validità: <b>30 giorni</b> dopo la conferma
+🔖 Riferimento: <code>{referencia}</code>
+━━━━━━━━━━━━━━
+👇 <i>Tocca il pulsante per pagare. Appena il pagamento è confermato, il piano si attiva automaticamente.</i>""",
+        "searching": """🔎 <b>Cerco il tuo media…</b> ⏳""",
+        "done": """✅ <b>Fatto!</b> 📥 Tieni premuto il media per salvarlo.""",
+        "only_id": """🤔 <b>QUALE CANALE?</b>
+━━━━━━━━━━━━━━
+Il solo numero ID non dice di quale canale è. 😅
+
+Invia il link completo o così:
+<code>@canal {id}</code>""",
+        "not_found": """🔍 <b>CANALE NON TROVATO</b>
+━━━━━━━━━━━━━━
+Non ho trovato quel canale/gruppo pubblico. 😕
+
+Controlla che il nome sia giusto e che sia davvero <b>pubblico</b>, poi riprova.""",
+        "choose_language": """🌐 <b>LINGUA</b>
+<i>Scegli la lingua del bot:</i>
+━━━━━━━━━━━━━━""",
+        "myplan": """👤 <b>IL MIO PIANO</b>
+━━━━━━━━━━━━━━
+{emoji} Piano attuale: <b>{plano}</b>
+
+📊 Usati oggi: <b>{usado} di {limite}</b> file
+{barra}
+
+🗓️ Valido fino a: <b>{validade}</b>
+━━━━━━━━━━━━━━
+<i>La quota si rinnova ogni giorno a mezzanotte (ora di Brasilia).</i>""",
+        "cancelled": """🧹 <b>Pulizia fatta!</b> Operazioni in attesa annullate: <b>{n}</b>.""",
+        "status_empty": """📋 <b>LE TUE RICHIESTE</b>
+━━━━━━━━━━━━━━
+Non hai ancora richieste. 📭
+
+<i>Invia un link pubblico o inoltra un media per iniziare!</i>""",
+        "myid": """🪪 <b>IL TUO ID TELEGRAM</b>
+━━━━━━━━━━━━━━
+<code>{id}</code>
+
+<i>Tocca il numero per copiarlo.</i>""",
     },
     "fr": {
-        "menu": "Salut ! Je suis <b>Save Aí</b> 📥\nEnvoie le lien d'un canal/groupe <b>public</b> (<code>https://t.me/canal/123</code>), ou <code>@canal 123</code>, ou transfère le média ici et je te le renvoie en fichier à enregistrer.",
-        "help": "Comment l'utiliser :\n• Lien public : <code>https://t.me/canal/123</code>\n• <code>@canal 123</code>\n• Transfère le média ici, je le renvoie en fichier\n\nCommandes : /mypremium (ton plan), /upgrade (plans), /language (langue), /status (tes demandes), /suporte (support), /myid.\nJe ne peux pas prendre dans les canaux/groupes privés ou avec sauvegarde bloquée par le propriétaire.",
-        "plans": "Plans Save Aí :\n• <b>FREE</b> — gratuit, 2 fichiers/jour\n• <b>BRONZE</b> — R$ 9,90/mois, 20 fichiers/jour\n• <b>SILVER</b> — R$ 19,90/mois, 100 fichiers/jour\n• <b>GOLD</b> — R$ 39,90/mois, fichiers illimités\n\nPour t'abonner : /buy bronze, /buy silver ou /buy gold.",
-        "quota": "Ton quota du jour est épuisé ({limite} fichiers/jour dans ton plan). 😕\nIl se renouvelle à minuit (heure de Brasília), ou passe à un plan supérieur avec /upgrade.",
-        "error": "Je n'ai pas pu récupérer ce message. 😕\nL'ID n'existe peut-être pas, il n'y a pas de média, ou c'est un fichier/audio (l'aperçu public ne montre que photo et vidéo). Dans ce cas, transfère le média ici et je le renvoie en fichier.",
-        "support": "Pour le support, envoie : <code>/suporte ton message</code>",
-        "support_opened": "Ticket #{id} ouvert ✅ L'administration a été prévenue et répond ici.",
-        "private": "Ce lien vient d'un canal/groupe <b>privé</b> (t.me/c/... ou invitation), je ne peux pas le récupérer.\nSeuls les canaux/groupes publics marchent : <code>https://t.me/canal/123</code>",
-        "protected": "Ce canal/groupe a un contenu protégé par le propriétaire (sauvegarde bloquée), je ne peux donc pas en prendre de média.",
-        "unavailable": "Cette fonction ne fait pas partie de cette version de Save Aí. Ici, pas de connexion de compte Telegram ni d'accès au contenu privé/protégé — seulement les médias de canal/groupe public.",
-        "checkout_missing": "Le paiement du plan {plano} n'est pas encore configuré. 😕\nTa référence : <code>{referencia}</code>. Contacte le support (/suporte) pour terminer l'abonnement.",
-        "buy_intro": "Plan <b>{plano}</b> — R$ {preco}/mois.\nRéférence : <code>{referencia}</code>\nPaie ici : {url}\nDès le paiement confirmé, ton plan est actif 30 jours.",
-        "searching": "Recherche… 🔎",
-        "done": "📥 Prêt — appuie longuement sur le média pour l'enregistrer.",
-        "only_id": "Le numéro d'ID seul ne dit pas de quel canal il s'agit. 😅 Envoie le lien complet ou <code>@canal {id}</code>.",
-        "not_found": "Je n'ai pas trouvé ce canal/groupe public. Vérifie le nom et qu'il est bien public.",
-        "choose_language": "Choisis ta langue :",
-        "myplan": "Ton plan : <b>{plano}</b>\nUtilisés aujourd'hui : {usado} sur {limite} fichiers\nValide jusqu'au : {validade}",
-        "cancelled": "Opérations en attente annulées : {n}.",
-        "status_empty": "Tu n'as pas encore de demandes.",
+        "menu": """📥 <b>SAVE AÍ</b>
+<i>Télécharge photos, vidéos et fichiers de canaux et groupes publics — ici même, sans quitter Telegram.</i>
+━━━━━━━━━━━━━━
+<b>Comment ça marche ?</b>
+
+🔗 <b>Lien du message</b>
+<code>https://t.me/canal/123</code>
+
+⌨️ <b>Canal + numéro du message</b>
+<code>@canal 123</code>
+
+📤 <b>Média transféré</b>
+Transfère la photo ou la vidéo ici et je te la renvoie en fichier, prêt à enregistrer.
+━━━━━━━━━━━━━━
+👇 <i>Ou choisis une option dans le menu :</i>""",
+        "help": """❓ <b>AIDE — SAVE AÍ</b>
+<i>Trois façons de télécharger, à toi de choisir :</i>
+━━━━━━━━━━━━━━
+🔗 <b>1. Lien du message</b>
+<code>https://t.me/canal/123</code>
+
+⌨️ <b>2. Canal + numéro du message</b>
+<code>@canal 123</code>
+
+📤 <b>3. Média transféré</b>
+Transfère-le ici, je le renvoie en fichier à enregistrer.
+━━━━━━━━━━━━━━
+<blockquote>/mypremium — ton plan et ton usage du jour
+/upgrade — voir et s'abonner aux plans
+/language — changer de langue
+/status — tes demandes
+/suporte — nous parler
+/myid — ton ID Telegram</blockquote>
+🔒 <i>Je ne peux pas prendre dans les canaux/groupes privés ou avec sauvegarde bloquée par le propriétaire — contenu public uniquement.</i>""",
+        "plans": """💎 <b>PLANS SAVE AÍ</b>
+<i>Plus de fichiers par jour, sans complication.</i>
+━━━━━━━━━━━━━━
+🆓 <b>FREE</b> · gratuit
+📁 <b>2</b> fichiers par jour
+
+🥉 <b>BRONZE</b> · <b>R$ 9,90/mois</b>
+📁 <b>20</b> fichiers par jour
+
+🥈 <b>SILVER</b> · <b>R$ 19,90/mois</b>
+📁 <b>100</b> fichiers par jour
+
+👑 <b>GOLD</b> · <b>R$ 39,90/mois</b>
+♾️ Fichiers <b>illimités</b>
+━━━━━━━━━━━━━━
+🗓️ Le plan payant dure <b>30 jours</b> et le quota se renouvelle chaque jour à minuit.
+👇 <i>Touche un plan pour t'abonner :</i>""",
+        "quota": """⏳ <b>QUOTA DU JOUR ÉPUISÉ</b>
+━━━━━━━━━━━━━━
+Tu as déjà utilisé les <b>{limite} fichiers</b> du jour de ton plan. 😕
+
+🌙 Le quota se renouvelle <b>à minuit</b> (heure de Brasília).
+🚀 Tu en veux plus aujourd'hui ? Passe à un plan supérieur :""",
+        "error": """😕 <b>JE N'AI PAS PU LE RÉCUPÉRER</b>
+━━━━━━━━━━━━━━
+Le numéro du message n'existe peut-être pas, il n'y a pas de média, ou c'est un fichier/audio (l'aperçu public ne montre que photo et vidéo).
+
+💡 <i>Astuce : transfère le média ici et je le renvoie en fichier à enregistrer.</i>""",
+        "support": """🆘 <b>SUPPORT SAVE AÍ</b>
+<i>Besoin d'aide ? On répond ici même.</i>
+━━━━━━━━━━━━━━
+Envoie ton message comme ceci :
+
+<code>/suporte ton message</code>
+
+💬 Décris le problème — si c'est un téléchargement, colle le lien essayé.""",
+        "support_opened": """✅ <b>TICKET #{id} OUVERT</b>
+━━━━━━━━━━━━━━
+L'administration a été prévenue et répond ici. 💬
+<i>En attendant, continue d'utiliser le bot normalement.</i>""",
+        "private": """🔒 <b>CE LIEN EST PRIVÉ</b>
+━━━━━━━━━━━━━━
+Les liens de canal/groupe privé (<code>t.me/c/...</code> ou invitation), je ne peux pas les récupérer.
+
+✅ Seuls les canaux/groupes <b>publics</b> marchent, comme ceci :
+<code>https://t.me/canal/123</code>""",
+        "protected": """🛡️ <b>CONTENU PROTÉGÉ</b>
+━━━━━━━━━━━━━━
+Ce canal/groupe a la sauvegarde bloquée par le propriétaire, je ne peux donc pas en prendre de média. 😕
+
+💡 <i>Essaie un canal/groupe public sans cette protection.</i>""",
+        "unavailable": """🚫 <b>FONCTION INDISPONIBLE</b>
+━━━━━━━━━━━━━━
+Cette fonction ne fait pas partie de cette version de Save Aí.
+
+Ici, pas de connexion de compte Telegram ni d'accès au contenu privé/protégé — seulement les médias de canal/groupe <b>public</b>. 📥""",
+        "checkout_missing": """🧾 <b>PRESQUE !</b>
+━━━━━━━━━━━━━━
+Le paiement du plan <b>{plano}</b> n'est pas encore configuré. 😕
+
+🔖 Référence: <code>{referencia}</code>
+
+💬 Contacte le support ci-dessous avec cette référence et on termine ton abonnement.""",
+        "buy_intro": """🛒 <b>S'ABONNER À {plano}</b>
+━━━━━━━━━━━━━━
+💎 Plan: <b>{plano}</b>
+💰 Prix: <b>R$ {preco}/mois</b>
+🗓️ Validité : <b>30 jours</b> après confirmation
+🔖 Référence: <code>{referencia}</code>
+━━━━━━━━━━━━━━
+👇 <i>Touche le bouton pour payer. Dès le paiement confirmé, ton plan s'active automatiquement.</i>""",
+        "searching": """🔎 <b>Recherche de ton média…</b> ⏳""",
+        "done": """✅ <b>Prêt !</b> 📥 Appuie longuement sur le média pour l'enregistrer.""",
+        "only_id": """🤔 <b>QUEL CANAL ?</b>
+━━━━━━━━━━━━━━
+Le numéro d'ID seul ne dit pas de quel canal il s'agit. 😅
+
+Envoie le lien complet ou comme ceci :
+<code>@canal {id}</code>""",
+        "not_found": """🔍 <b>CANAL INTROUVABLE</b>
+━━━━━━━━━━━━━━
+Je n'ai pas trouvé ce canal/groupe public. 😕
+
+Vérifie le nom et qu'il est bien <b>public</b>, puis réessaie.""",
+        "choose_language": """🌐 <b>LANGUE</b>
+<i>Choisis la langue du bot :</i>
+━━━━━━━━━━━━━━""",
+        "myplan": """👤 <b>MON PLAN</b>
+━━━━━━━━━━━━━━
+{emoji} Plan actuel: <b>{plano}</b>
+
+📊 Utilisés aujourd'hui : <b>{usado} sur {limite}</b> fichiers
+{barra}
+
+🗓️ Valide jusqu'au: <b>{validade}</b>
+━━━━━━━━━━━━━━
+<i>Le quota se renouvelle chaque jour à minuit (heure de Brasília).</i>""",
+        "cancelled": """🧹 <b>Nettoyage fait !</b> Opérations en attente annulées : <b>{n}</b>.""",
+        "status_empty": """📋 <b>TES DEMANDES</b>
+━━━━━━━━━━━━━━
+Tu n'as pas encore de demandes. 📭
+
+<i>Envoie un lien public ou transfère un média pour commencer !</i>""",
+        "myid": """🪪 <b>TON ID TELEGRAM</b>
+━━━━━━━━━━━━━━
+<code>{id}</code>
+
+<i>Touche le numéro pour le copier.</i>""",
     },
     "de": {
-        "menu": "Hi! Ich bin <b>Save Aí</b> 📥\nSchick den Link aus einem <b>öffentlichen</b> Kanal/einer Gruppe (<code>https://t.me/kanal/123</code>) oder <code>@kanal 123</code>, oder leite die Medien hier weiter und ich schicke sie als Datei zum Speichern zurück.",
-        "help": "So geht's:\n• Öffentlicher Link: <code>https://t.me/kanal/123</code>\n• <code>@kanal 123</code>\n• Medien hier weiterleiten, ich schicke sie als Datei zurück\n\nBefehle: /mypremium (dein Plan), /upgrade (Pläne), /language (Sprache), /status (deine Anfragen), /suporte (Support), /myid.\nAus privaten Kanälen/Gruppen oder mit vom Inhaber blockiertem Speichern kann ich nichts holen.",
-        "plans": "Save-Aí-Pläne:\n• <b>FREE</b> — kostenlos, 2 Dateien/Tag\n• <b>BRONZE</b> — R$ 9,90/Monat, 20 Dateien/Tag\n• <b>SILVER</b> — R$ 19,90/Monat, 100 Dateien/Tag\n• <b>GOLD</b> — R$ 39,90/Monat, unbegrenzte Dateien\n\nAbonnieren: /buy bronze, /buy silver oder /buy gold.",
-        "quota": "Dein Tageslimit ist erreicht ({limite} Dateien/Tag in deinem Plan). 😕\nEs erneuert sich um Mitternacht (Brasília-Zeit), oder upgrade mit /upgrade.",
-        "error": "Ich konnte diese Nachricht nicht holen. 😕\nVielleicht gibt es die ID nicht, es gibt keine Medien, oder es ist eine Datei/ein Audio (die öffentliche Vorschau zeigt nur Foto und Video). Leite die Medien dann hier weiter, ich schicke sie als Datei zurück.",
-        "support": "Für Support schick: <code>/suporte deine Nachricht</code>",
-        "support_opened": "Ticket #{id} geöffnet ✅ Die Verwaltung wurde benachrichtigt und antwortet hier.",
-        "private": "Dieser Link ist aus einem <b>privaten</b> Kanal/einer Gruppe (t.me/c/... oder Einladung), den kann ich nicht holen.\nNur öffentliche Kanäle/Gruppen gehen: <code>https://t.me/kanal/123</code>",
-        "protected": "Dieser Kanal/diese Gruppe hat geschützte Inhalte (Speichern vom Inhaber blockiert), also kann ich daraus keine Medien holen.",
-        "unavailable": "Diese Funktion ist nicht Teil dieser Save-Aí-Version. Hier gibt es keinen Telegram-Konto-Login und keinen Zugriff auf private/geschützte Inhalte — nur Medien aus öffentlichen Kanälen/Gruppen.",
-        "checkout_missing": "Der Checkout für den Plan {plano} ist noch nicht eingerichtet. 😕\nDeine Referenz: <code>{referencia}</code>. Schreib dem Support (/suporte), um das Abo abzuschließen.",
-        "buy_intro": "Plan <b>{plano}</b> — R$ {preco}/Monat.\nReferenz: <code>{referencia}</code>\nHier zahlen: {url}\nNach bestätigter Zahlung ist dein Plan 30 Tage aktiv.",
-        "searching": "Suche… 🔎",
-        "done": "📥 Fertig — Medien gedrückt halten, um zu speichern.",
-        "only_id": "Die ID-Nummer allein sagt nicht, welcher Kanal es ist. 😅 Schick den ganzen Link oder <code>@kanal {id}</code>.",
-        "not_found": "Diesen öffentlichen Kanal/diese Gruppe habe ich nicht gefunden. Prüfe den Namen und ob er wirklich öffentlich ist.",
-        "choose_language": "Wähle deine Sprache:",
-        "myplan": "Dein Plan: <b>{plano}</b>\nHeute genutzt: {usado} von {limite} Dateien\nGültig bis: {validade}",
-        "cancelled": "Ausstehende Vorgänge abgebrochen: {n}.",
-        "status_empty": "Du hast noch keine Anfragen.",
+        "menu": """📥 <b>SAVE AÍ</b>
+<i>Lade Fotos, Videos und Dateien aus öffentlichen Kanälen und Gruppen herunter — direkt hier, ohne Telegram zu verlassen.</i>
+━━━━━━━━━━━━━━
+<b>So geht's:</b>
+
+🔗 <b>Nachrichten-Link</b>
+<code>https://t.me/canal/123</code>
+
+⌨️ <b>Kanal + Nachrichtennummer</b>
+<code>@canal 123</code>
+
+📤 <b>Weitergeleitete Medien</b>
+Leite Foto oder Video hier weiter, ich schicke es als Datei zum Speichern zurück.
+━━━━━━━━━━━━━━
+👇 <i>Oder wähle eine Option im Menü:</i>""",
+        "help": """❓ <b>HILFE — SAVE AÍ</b>
+<i>Drei Wege zum Download, du entscheidest:</i>
+━━━━━━━━━━━━━━
+🔗 <b>1. Nachrichten-Link</b>
+<code>https://t.me/canal/123</code>
+
+⌨️ <b>2. Kanal + Nachrichtennummer</b>
+<code>@canal 123</code>
+
+📤 <b>3. Weitergeleitete Medien</b>
+Hier weiterleiten, ich schicke es als Datei zurück.
+━━━━━━━━━━━━━━
+<blockquote>/mypremium — dein Plan und heutige Nutzung
+/upgrade — Pläne ansehen und abonnieren
+/language — Sprache wechseln
+/status — deine Anfragen
+/suporte — mit uns sprechen
+/myid — deine Telegram-ID</blockquote>
+🔒 <i>Aus privaten Kanälen/Gruppen oder mit vom Inhaber blockiertem Speichern kann ich nichts holen — nur öffentliche Inhalte.</i>""",
+        "plans": """💎 <b>SAVE-AÍ-PLÄNE</b>
+<i>Mehr Dateien pro Tag, ohne Umstände.</i>
+━━━━━━━━━━━━━━
+🆓 <b>FREE</b> · kostenlos
+📁 <b>2</b> Dateien pro Tag
+
+🥉 <b>BRONZE</b> · <b>R$ 9,90/Monat</b>
+📁 <b>20</b> Dateien pro Tag
+
+🥈 <b>SILVER</b> · <b>R$ 19,90/Monat</b>
+📁 <b>100</b> Dateien pro Tag
+
+👑 <b>GOLD</b> · <b>R$ 39,90/Monat</b>
+♾️ <b>Unbegrenzte</b> Dateien
+━━━━━━━━━━━━━━
+🗓️ Bezahlte Pläne gelten <b>30 Tage</b>, das Limit erneuert sich täglich um Mitternacht.
+👇 <i>Tippe auf einen Plan zum Abonnieren:</i>""",
+        "quota": """⏳ <b>TAGESLIMIT ERREICHT</b>
+━━━━━━━━━━━━━━
+Du hast die <b>{limite} Dateien</b> von heute in deinem Plan schon genutzt. 😕
+
+🌙 Das Limit erneuert sich <b>um Mitternacht</b> (Brasília-Zeit).
+🚀 Mehr für heute? Upgrade auf einen größeren Plan:""",
+        "error": """😕 <b>KONNTE ICH NICHT HOLEN</b>
+━━━━━━━━━━━━━━
+Vielleicht gibt es die Nachrichtennummer nicht, es gibt keine Medien, oder es ist eine Datei/ein Audio (die öffentliche Vorschau zeigt nur Foto und Video).
+
+💡 <i>Tipp: Leite die Medien hier weiter, ich schicke sie als Datei zurück.</i>""",
+        "support": """🆘 <b>SAVE-AÍ-SUPPORT</b>
+<i>Brauchst du Hilfe? Wir antworten direkt hier.</i>
+━━━━━━━━━━━━━━
+Schick deine Nachricht so:
+
+<code>/suporte deine Nachricht</code>
+
+💬 Beschreib das Problem — bei einem Download füge den versuchten Link ein.""",
+        "support_opened": """✅ <b>TICKET #{id} GEÖFFNET</b>
+━━━━━━━━━━━━━━
+Die Verwaltung wurde benachrichtigt und antwortet hier. 💬
+<i>Nutze den Bot inzwischen ganz normal weiter.</i>""",
+        "private": """🔒 <b>DIESER LINK IST PRIVAT</b>
+━━━━━━━━━━━━━━
+Links aus privaten Kanälen/Gruppen (<code>t.me/c/...</code> oder Einladung) kann ich nicht holen.
+
+✅ Nur <b>öffentliche</b> Kanäle/Gruppen gehen, so:
+<code>https://t.me/canal/123</code>""",
+        "protected": """🛡️ <b>GESCHÜTZTE INHALTE</b>
+━━━━━━━━━━━━━━
+Dieser Kanal/diese Gruppe hat das Speichern vom Inhaber blockiert, also kann ich daraus keine Medien holen. 😕
+
+💡 <i>Versuch einen öffentlichen Kanal/eine Gruppe ohne diesen Schutz.</i>""",
+        "unavailable": """🚫 <b>FUNKTION NICHT VERFÜGBAR</b>
+━━━━━━━━━━━━━━
+Diese Funktion ist nicht Teil dieser Save-Aí-Version.
+
+Hier gibt es keinen Telegram-Konto-Login und keinen Zugriff auf private/geschützte Inhalte — nur Medien aus <b>öffentlichen</b> Kanälen/Gruppen. 📥""",
+        "checkout_missing": """🧾 <b>FAST GESCHAFFT!</b>
+━━━━━━━━━━━━━━
+Der Checkout für den Plan <b>{plano}</b> ist noch nicht eingerichtet. 😕
+
+🔖 Referenz: <code>{referencia}</code>
+
+💬 Schreib dem Support unten mit dieser Referenz, wir schließen dein Abo ab.""",
+        "buy_intro": """🛒 <b>{plano} ABONNIEREN</b>
+━━━━━━━━━━━━━━
+💎 Plan: <b>{plano}</b>
+💰 Preis: <b>R$ {preco}/Monat</b>
+🗓️ Gültig: <b>30 Tage</b> nach Bestätigung
+🔖 Referenz: <code>{referencia}</code>
+━━━━━━━━━━━━━━
+👇 <i>Tippe auf den Button zum Zahlen. Nach bestätigter Zahlung aktiviert sich dein Plan automatisch.</i>""",
+        "searching": """🔎 <b>Suche deine Medien…</b> ⏳""",
+        "done": """✅ <b>Fertig!</b> 📥 Medien gedrückt halten, um zu speichern.""",
+        "only_id": """🤔 <b>WELCHER KANAL?</b>
+━━━━━━━━━━━━━━
+Die ID-Nummer allein sagt nicht, welcher Kanal es ist. 😅
+
+Schick den ganzen Link oder so:
+<code>@canal {id}</code>""",
+        "not_found": """🔍 <b>KANAL NICHT GEFUNDEN</b>
+━━━━━━━━━━━━━━
+Diesen öffentlichen Kanal/diese Gruppe habe ich nicht gefunden. 😕
+
+Prüfe den Namen und ob er wirklich <b>öffentlich</b> ist, dann versuch es erneut.""",
+        "choose_language": """🌐 <b>SPRACHE</b>
+<i>Wähle die Bot-Sprache:</i>
+━━━━━━━━━━━━━━""",
+        "myplan": """👤 <b>MEIN PLAN</b>
+━━━━━━━━━━━━━━
+{emoji} Aktueller Plan: <b>{plano}</b>
+
+📊 Heute genutzt: <b>{usado} von {limite}</b> Dateien
+{barra}
+
+🗓️ Gültig bis: <b>{validade}</b>
+━━━━━━━━━━━━━━
+<i>Das Limit erneuert sich täglich um Mitternacht (Brasília-Zeit).</i>""",
+        "cancelled": """🧹 <b>Aufgeräumt!</b> Ausstehende Vorgänge abgebrochen: <b>{n}</b>.""",
+        "status_empty": """📋 <b>DEINE ANFRAGEN</b>
+━━━━━━━━━━━━━━
+Du hast noch keine Anfragen. 📭
+
+<i>Schick einen öffentlichen Link oder leite Medien weiter, um zu starten!</i>""",
+        "myid": """🪪 <b>DEINE TELEGRAM-ID</b>
+━━━━━━━━━━━━━━
+<code>{id}</code>
+
+<i>Tippe auf die Nummer zum Kopieren.</i>""",
     },
     "ru": {
-        "menu": "Привет! Я <b>Save Aí</b> 📥\nПришли ссылку из <b>публичного</b> канала/группы (<code>https://t.me/canal/123</code>), или <code>@canal 123</code>, или перешли медиа сюда — верну его файлом для сохранения.",
-        "help": "Как пользоваться:\n• Публичная ссылка: <code>https://t.me/canal/123</code>\n• <code>@canal 123</code>\n• Перешли медиа сюда — верну файлом\n\nКоманды: /mypremium (твой план), /upgrade (планы), /language (язык), /status (твои запросы), /suporte (поддержка), /myid.\nИз частных каналов/групп и там, где владелец заблокировал сохранение, я взять не могу.",
-        "plans": "Планы Save Aí:\n• <b>FREE</b> — бесплатно, 2 файла/день\n• <b>BRONZE</b> — R$ 9,90/месяц, 20 файлов/день\n• <b>SILVER</b> — R$ 19,90/месяц, 100 файлов/день\n• <b>GOLD</b> — R$ 39,90/месяц, безлимитно\n\nПодписка: /buy bronze, /buy silver или /buy gold.",
-        "quota": "Дневной лимит исчерпан ({limite} файлов/день в твоём плане). 😕\nОбновится в полночь (время Бразилиа), или улучши план через /upgrade.",
-        "error": "Не удалось получить это сообщение. 😕\nВозможно, ID не существует, медиа нет, или это файл/аудио (публичный предпросмотр показывает только фото и видео). Тогда перешли медиа сюда — верну файлом.",
-        "support": "В поддержку отправь: <code>/suporte твоё сообщение</code>",
-        "support_opened": "Обращение #{id} открыто ✅ Администрация уведомлена и ответит здесь.",
-        "private": "Эта ссылка из <b>частного</b> канала/группы (t.me/c/... или приглашение), её я получить не могу.\nРаботают только публичные каналы/группы: <code>https://t.me/canal/123</code>",
-        "protected": "В этом канале/группе контент защищён владельцем (сохранение заблокировано), поэтому медиа оттуда я взять не могу.",
-        "unavailable": "Эта функция не входит в эту версию Save Aí. Здесь нет входа в аккаунт Telegram и доступа к частному/защищённому контенту — только медиа из публичных каналов/групп.",
-        "checkout_missing": "Оплата плана {plano} ещё не настроена. 😕\nТвой код: <code>{referencia}</code>. Напиши в поддержку (/suporte), чтобы завершить подписку.",
-        "buy_intro": "План <b>{plano}</b> — R$ {preco}/месяц.\nКод: <code>{referencia}</code>\nОплата здесь: {url}\nПосле подтверждения оплаты план активен 30 дней.",
-        "searching": "Ищу… 🔎",
-        "done": "📥 Готово — нажми и держи медиа, чтобы сохранить.",
-        "only_id": "Один номер ID не говорит, какой это канал. 😅 Пришли полную ссылку или <code>@canal {id}</code>.",
-        "not_found": "Не нашёл этот публичный канал/группу. Проверь название и что он действительно публичный.",
-        "choose_language": "Выбери язык:",
-        "myplan": "Твой план: <b>{plano}</b>\nИспользовано сегодня: {usado} из {limite} файлов\nДействует до: {validade}",
-        "cancelled": "Отменено ожидающих операций: {n}.",
-        "status_empty": "У тебя пока нет запросов.",
+        "menu": """📥 <b>SAVE AÍ</b>
+<i>Скачивай фото, видео и файлы из публичных каналов и групп — прямо здесь, не выходя из Telegram.</i>
+━━━━━━━━━━━━━━
+<b>Как это работает?</b>
+
+🔗 <b>Ссылка на сообщение</b>
+<code>https://t.me/canal/123</code>
+
+⌨️ <b>Канал + номер сообщения</b>
+<code>@canal 123</code>
+
+📤 <b>Пересланное медиа</b>
+Перешли фото или видео сюда — верну его файлом, готовым к сохранению.
+━━━━━━━━━━━━━━
+👇 <i>Или выбери опцию в меню:</i>""",
+        "help": """❓ <b>ПОМОЩЬ — SAVE AÍ</b>
+<i>Три способа скачать, выбирай:</i>
+━━━━━━━━━━━━━━
+🔗 <b>1. Ссылка на сообщение</b>
+<code>https://t.me/canal/123</code>
+
+⌨️ <b>2. Канал + номер сообщения</b>
+<code>@canal 123</code>
+
+📤 <b>3. Пересланное медиа</b>
+Перешли сюда — верну файлом для сохранения.
+━━━━━━━━━━━━━━
+<blockquote>/mypremium — твой план и использование сегодня
+/upgrade — посмотреть и оформить планы
+/language — сменить язык
+/status — твои запросы
+/suporte — написать нам
+/myid — твой ID Telegram</blockquote>
+🔒 <i>Из частных каналов/групп и там, где владелец заблокировал сохранение, я взять не могу — только публичный контент.</i>""",
+        "plans": """💎 <b>ПЛАНЫ SAVE AÍ</b>
+<i>Больше файлов в день, без сложностей.</i>
+━━━━━━━━━━━━━━
+🆓 <b>FREE</b> · бесплатно
+📁 <b>2</b> файлов в день
+
+🥉 <b>BRONZE</b> · <b>R$ 9,90/месяц</b>
+📁 <b>20</b> файлов в день
+
+🥈 <b>SILVER</b> · <b>R$ 19,90/месяц</b>
+📁 <b>100</b> файлов в день
+
+👑 <b>GOLD</b> · <b>R$ 39,90/месяц</b>
+♾️ <b>Безлимитные</b> файлы
+━━━━━━━━━━━━━━
+🗓️ Платный план действует <b>30 дней</b>, лимит обновляется каждый день в полночь.
+👇 <i>Нажми на план, чтобы оформить:</i>""",
+        "quota": """⏳ <b>ДНЕВНОЙ ЛИМИТ ИСЧЕРПАН</b>
+━━━━━━━━━━━━━━
+Ты уже использовал сегодняшние <b>{limite} файлов</b> своего плана. 😕
+
+🌙 Лимит обновится <b>в полночь</b> (время Бразилиа).
+🚀 Хочешь больше сегодня? Перейди на план побольше:""",
+        "error": """😕 <b>НЕ УДАЛОСЬ ПОЛУЧИТЬ</b>
+━━━━━━━━━━━━━━
+Возможно, номера сообщения не существует, медиа нет, или это файл/аудио (публичный предпросмотр показывает только фото и видео).
+
+💡 <i>Совет: перешли медиа сюда — верну его файлом для сохранения.</i>""",
+        "support": """🆘 <b>ПОДДЕРЖКА SAVE AÍ</b>
+<i>Нужна помощь? Отвечаем прямо здесь.</i>
+━━━━━━━━━━━━━━
+Отправь сообщение так:
+
+<code>/suporte твоё сообщение</code>
+
+💬 Опиши проблему — если про скачивание, вставь ссылку, которую пробовал.""",
+        "support_opened": """✅ <b>ОБРАЩЕНИЕ #{id} ОТКРЫТО</b>
+━━━━━━━━━━━━━━
+Администрация уведомлена и ответит здесь. 💬
+<i>А пока продолжай пользоваться ботом как обычно.</i>""",
+        "private": """🔒 <b>ЭТА ССЫЛКА ЧАСТНАЯ</b>
+━━━━━━━━━━━━━━
+Ссылки из частных каналов/групп (<code>t.me/c/...</code> или приглашение) я получить не могу.
+
+✅ Работают только <b>публичные</b> каналы/группы, вот так:
+<code>https://t.me/canal/123</code>""",
+        "protected": """🛡️ <b>ЗАЩИЩЁННЫЙ КОНТЕНТ</b>
+━━━━━━━━━━━━━━
+В этом канале/группе владелец заблокировал сохранение, поэтому медиа оттуда я взять не могу. 😕
+
+💡 <i>Попробуй публичный канал/группу без такой защиты.</i>""",
+        "unavailable": """🚫 <b>ФУНКЦИЯ НЕДОСТУПНА</b>
+━━━━━━━━━━━━━━
+Эта функция не входит в эту версию Save Aí.
+
+Здесь нет входа в аккаунт Telegram и доступа к частному/защищённому контенту — только медиа из <b>публичных</b> каналов/групп. 📥""",
+        "checkout_missing": """🧾 <b>ПОЧТИ ГОТОВО!</b>
+━━━━━━━━━━━━━━
+Оплата плана <b>{plano}</b> ещё не настроена. 😕
+
+🔖 Код: <code>{referencia}</code>
+
+💬 Напиши в поддержку ниже с этим кодом — завершим твою подписку.""",
+        "buy_intro": """🛒 <b>ОФОРМИТЬ {plano}</b>
+━━━━━━━━━━━━━━
+💎 План: <b>{plano}</b>
+💰 Цена: <b>R$ {preco}/месяц</b>
+🗓️ Срок: <b>30 дней</b> после подтверждения
+🔖 Код: <code>{referencia}</code>
+━━━━━━━━━━━━━━
+👇 <i>Нажми кнопку для оплаты. После подтверждения оплаты план активируется автоматически.</i>""",
+        "searching": """🔎 <b>Ищу твоё медиа…</b> ⏳""",
+        "done": """✅ <b>Готово!</b> 📥 Нажми и держи медиа, чтобы сохранить.""",
+        "only_id": """🤔 <b>КАКОЙ КАНАЛ?</b>
+━━━━━━━━━━━━━━
+Один номер ID не говорит, какой это канал. 😅
+
+Пришли полную ссылку или так:
+<code>@canal {id}</code>""",
+        "not_found": """🔍 <b>КАНАЛ НЕ НАЙДЕН</b>
+━━━━━━━━━━━━━━
+Не нашёл этот публичный канал/группу. 😕
+
+Проверь название и что он действительно <b>публичный</b>, затем попробуй снова.""",
+        "choose_language": """🌐 <b>ЯЗЫК</b>
+<i>Выбери язык бота:</i>
+━━━━━━━━━━━━━━""",
+        "myplan": """👤 <b>МОЙ ПЛАН</b>
+━━━━━━━━━━━━━━
+{emoji} Текущий план: <b>{plano}</b>
+
+📊 Использовано сегодня: <b>{usado} из {limite}</b> файлов
+{barra}
+
+🗓️ Действует до: <b>{validade}</b>
+━━━━━━━━━━━━━━
+<i>Лимит обновляется каждый день в полночь (время Бразилиа).</i>""",
+        "cancelled": """🧹 <b>Готово!</b> Отменено ожидающих операций: <b>{n}</b>.""",
+        "status_empty": """📋 <b>ТВОИ ЗАПРОСЫ</b>
+━━━━━━━━━━━━━━
+У тебя пока нет запросов. 📭
+
+<i>Пришли публичную ссылку или перешли медиа, чтобы начать!</i>""",
+        "myid": """🪪 <b>ТВОЙ ID TELEGRAM</b>
+━━━━━━━━━━━━━━
+<code>{id}</code>
+
+<i>Нажми на номер, чтобы скопировать.</i>""",
     },
     "ja": {
-        "menu": "こんにちは！<b>Save Aí</b> です 📥\n<b>公開</b>チャンネル/グループのリンク（<code>https://t.me/canal/123</code>）か <code>@canal 123</code> を送るか、メディアをここに転送してください。保存できるファイルで返します。",
-        "help": "使い方:\n• 公開リンク: <code>https://t.me/canal/123</code>\n• <code>@canal 123</code>\n• メディアを転送すればファイルで返します\n\nコマンド: /mypremium（プラン）、/upgrade（プラン一覧）、/language（言語）、/status（リクエスト）、/suporte（サポート）、/myid。\n非公開チャンネル/グループや、所有者が保存をブロックしている場所からは取得できません。",
-        "plans": "Save Aí プラン:\n• <b>FREE</b> — 無料、1日2ファイル\n• <b>BRONZE</b> — R$ 9.90/月、1日20ファイル\n• <b>SILVER</b> — R$ 19.90/月、1日100ファイル\n• <b>GOLD</b> — R$ 39.90/月、無制限\n\n登録: /buy bronze、/buy silver、/buy gold",
-        "quota": "今日の上限に達しました（プラン上限 {limite} ファイル/日）。😕\n深夜0時（ブラジリア時間）に更新されます。/upgrade で増やせます。",
-        "error": "そのメッセージを取得できませんでした。😕\nIDが存在しない、メディアがない、またはファイル/音声の可能性があります（公開プレビューは写真と動画のみ）。その場合はメディアをここに転送してください。",
-        "support": "サポートへは: <code>/suporte メッセージ</code>",
-        "support_opened": "チケット #{id} を開きました ✅ 管理者に通知済みです。ここで返信します。",
-        "private": "そのリンクは<b>非公開</b>チャンネル/グループ（t.me/c/... や招待）のもので、取得できません。\n公開チャンネル/グループのみ対応: <code>https://t.me/canal/123</code>",
-        "protected": "そのチャンネル/グループは所有者がコンテンツを保護しています（保存ブロック）。メディアを取得できません。",
-        "unavailable": "この機能はこのバージョンの Save Aí にはありません。Telegramアカウントのログインや非公開/保護コンテンツへのアクセスはなく、公開チャンネル/グループのメディアのみです。",
-        "checkout_missing": "{plano} プランの決済はまだ設定されていません。😕\n参照コード: <code>{referencia}</code>。登録完了のためサポート（/suporte）に連絡してください。",
-        "buy_intro": "プラン <b>{plano}</b> — R$ {preco}/月。\n参照コード: <code>{referencia}</code>\n支払い: {url}\n支払い確認後、30日間有効になります。",
-        "searching": "検索中… 🔎",
-        "done": "📥 完了 — メディアを長押しして保存してください。",
-        "only_id": "ID番号だけではチャンネルが分かりません。😅 完全なリンクか <code>@canal {id}</code> を送ってください。",
-        "not_found": "その公開チャンネル/グループが見つかりません。名前と公開設定を確認してください。",
-        "choose_language": "言語を選んでください:",
-        "myplan": "あなたのプラン: <b>{plano}</b>\n今日の使用: {usado} / {limite} ファイル\n有効期限: {validade}",
-        "cancelled": "保留中の操作をキャンセルしました: {n}。",
-        "status_empty": "まだリクエストがありません。",
+        "menu": """📥 <b>SAVE AÍ</b>
+<i>公開チャンネルやグループの写真・動画・ファイルを、Telegramを離れずにここでダウンロード。</i>
+━━━━━━━━━━━━━━
+<b>使い方は？</b>
+
+🔗 <b>メッセージのリンク</b>
+<code>https://t.me/canal/123</code>
+
+⌨️ <b>チャンネル＋メッセージ番号</b>
+<code>@canal 123</code>
+
+📤 <b>転送したメディア</b>
+写真や動画をここに転送してください。保存できるファイルで返します。
+━━━━━━━━━━━━━━
+👇 <i>またはメニューから選んでください：</i>""",
+        "help": """❓ <b>ヘルプ — SAVE AÍ</b>
+<i>ダウンロード方法は3つ：</i>
+━━━━━━━━━━━━━━
+🔗 <b>1. メッセージのリンク</b>
+<code>https://t.me/canal/123</code>
+
+⌨️ <b>2. チャンネル＋メッセージ番号</b>
+<code>@canal 123</code>
+
+📤 <b>3. 転送したメディア</b>
+ここに転送すれば、保存できるファイルで返します。
+━━━━━━━━━━━━━━
+<blockquote>/mypremium — プランと今日の使用量
+/upgrade — プラン一覧と登録
+/language — 言語を変更
+/status — リクエスト一覧
+/suporte — サポートへ連絡
+/myid — あなたのTelegram ID</blockquote>
+🔒 <i>非公開チャンネル/グループや、所有者が保存をブロックしている場所からは取得できません。公開コンテンツのみです。</i>""",
+        "plans": """💎 <b>SAVE AÍ プラン</b>
+<i>1日に使えるファイルがもっと増えます。</i>
+━━━━━━━━━━━━━━
+🆓 <b>FREE</b> · 無料
+📁 1日 <b>2</b> ファイル
+
+🥉 <b>BRONZE</b> · <b>R$ 9,90/月</b>
+📁 1日 <b>20</b> ファイル
+
+🥈 <b>SILVER</b> · <b>R$ 19,90/月</b>
+📁 1日 <b>100</b> ファイル
+
+👑 <b>GOLD</b> · <b>R$ 39,90/月</b>
+♾️ ファイル<b>無制限</b>
+━━━━━━━━━━━━━━
+🗓️ 有料プランは<b>30日間</b>有効で、上限は毎日深夜0時に更新されます。
+👇 <i>プランをタップして登録：</i>""",
+        "quota": """⏳ <b>今日の上限に達しました</b>
+━━━━━━━━━━━━━━
+今日のプラン上限 <b>{limite} ファイル</b>を使い切りました。😕
+
+🌙 上限は<b>深夜0時</b>（ブラジリア時間）に更新されます。
+🚀 今日もっと使いたい？上位プランへ：""",
+        "error": """😕 <b>取得できませんでした</b>
+━━━━━━━━━━━━━━
+メッセージ番号が存在しない、メディアがない、またはファイル/音声の可能性があります（公開プレビューは写真と動画のみ）。
+
+💡 <i>ヒント：メディアをここに転送すれば、保存できるファイルで返します。</i>""",
+        "support": """🆘 <b>SAVE AÍ サポート</b>
+<i>お困りですか？ここで返信します。</i>
+━━━━━━━━━━━━━━
+次のように送ってください：
+
+<code>/suporte メッセージ</code>
+
+💬 問題を説明してください。ダウンロードの場合は、試したリンクを貼ってください。""",
+        "support_opened": """✅ <b>チケット #{id} を開きました</b>
+━━━━━━━━━━━━━━
+管理者に通知済みです。ここで返信します。💬
+<i>その間も通常通り使えます。</i>""",
+        "private": """🔒 <b>そのリンクは非公開です</b>
+━━━━━━━━━━━━━━
+非公開チャンネル/グループのリンク（<code>t.me/c/...</code> や招待）は取得できません。
+
+✅ <b>公開</b>チャンネル/グループのみ対応しています：
+<code>https://t.me/canal/123</code>""",
+        "protected": """🛡️ <b>保護されたコンテンツ</b>
+━━━━━━━━━━━━━━
+そのチャンネル/グループは所有者が保存をブロックしているため、メディアを取得できません。😕
+
+💡 <i>保護のない公開チャンネル/グループを試してください。</i>""",
+        "unavailable": """🚫 <b>利用できない機能</b>
+━━━━━━━━━━━━━━
+この機能はこのバージョンの Save Aí にはありません。
+
+Telegramアカウントのログインや非公開/保護コンテンツへのアクセスはなく、<b>公開</b>チャンネル/グループのメディアのみです。📥""",
+        "checkout_missing": """🧾 <b>あと少し！</b>
+━━━━━━━━━━━━━━
+{plano} プランの決済はまだ設定されていません。😕
+
+🔖 参照コード: <code>{referencia}</code>
+
+💬 下のサポートにこのコードを送ってください。登録を完了します。""",
+        "buy_intro": """🛒 <b>{plano} に登録</b>
+━━━━━━━━━━━━━━
+💎 プラン: <b>{plano}</b>
+💰 料金: <b>R$ {preco}/月</b>
+🗓️ 有効期間：確認後<b>30日間</b>
+🔖 参照コード: <code>{referencia}</code>
+━━━━━━━━━━━━━━
+👇 <i>ボタンをタップして支払ってください。支払い確認後、プランが自動で有効になります。</i>""",
+        "searching": """🔎 <b>メディアを検索中…</b> ⏳""",
+        "done": """✅ <b>完了！</b> 📥 メディアを長押しして保存してください。""",
+        "only_id": """🤔 <b>どのチャンネル？</b>
+━━━━━━━━━━━━━━
+ID番号だけではチャンネルが分かりません。😅
+
+完全なリンクか、次のように送ってください：
+<code>@canal {id}</code>""",
+        "not_found": """🔍 <b>チャンネルが見つかりません</b>
+━━━━━━━━━━━━━━
+その公開チャンネル/グループが見つかりません。😕
+
+名前と<b>公開</b>設定を確認して、もう一度試してください。""",
+        "choose_language": """🌐 <b>言語</b>
+<i>ボットの言語を選んでください：</i>
+━━━━━━━━━━━━━━""",
+        "myplan": """👤 <b>マイプラン</b>
+━━━━━━━━━━━━━━
+{emoji} 現在のプラン: <b>{plano}</b>
+
+📊 今日の使用：<b>{usado} / {limite}</b> ファイル
+{barra}
+
+🗓️ 有効期限: <b>{validade}</b>
+━━━━━━━━━━━━━━
+<i>上限は毎日深夜0時（ブラジリア時間）に更新されます。</i>""",
+        "cancelled": """🧹 <b>完了！</b>保留中の操作をキャンセルしました：<b>{n}</b>。""",
+        "status_empty": """📋 <b>リクエスト一覧</b>
+━━━━━━━━━━━━━━
+まだリクエストがありません。📭
+
+<i>公開リンクを送るか、メディアを転送して始めましょう！</i>""",
+        "myid": """🪪 <b>あなたのTELEGRAM ID</b>
+━━━━━━━━━━━━━━
+<code>{id}</code>
+
+<i>番号をタップしてコピー。</i>""",
     },
     "zh": {
-        "menu": "你好！我是 <b>Save Aí</b> 📥\n发送<b>公开</b>频道/群组的链接（<code>https://t.me/canal/123</code>），或 <code>@canal 123</code>，或把媒体转发到这里，我会以文件形式返回供你保存。",
-        "help": "使用方法:\n• 公开链接: <code>https://t.me/canal/123</code>\n• <code>@canal 123</code>\n• 把媒体转发到这里，我以文件返回\n\n命令: /mypremium（你的套餐）、/upgrade（套餐）、/language（语言）、/status（你的请求）、/suporte（支持）、/myid。\n我无法从私人频道/群组或所有者禁止保存的地方获取。",
-        "plans": "Save Aí 套餐:\n• <b>FREE</b> — 免费，每天2个文件\n• <b>BRONZE</b> — R$ 9.90/月，每天20个文件\n• <b>SILVER</b> — R$ 19.90/月，每天100个文件\n• <b>GOLD</b> — R$ 39.90/月，无限文件\n\n订阅: /buy bronze、/buy silver 或 /buy gold。",
-        "quota": "你今天的额度已用完（套餐每天 {limite} 个文件）。😕\n午夜（巴西利亚时间）刷新，或用 /upgrade 升级。",
-        "error": "无法获取该消息。😕\n可能是ID不存在、没有媒体，或是文件/音频（公开预览只显示照片和视频）。那种情况请把媒体转发到这里。",
-        "support": "联系支持请发送: <code>/suporte 你的消息</code>",
-        "support_opened": "工单 #{id} 已创建 ✅ 管理员已收到通知，会在这里回复。",
-        "private": "该链接来自<b>私人</b>频道/群组（t.me/c/... 或邀请），我无法获取。\n只支持公开频道/群组: <code>https://t.me/canal/123</code>",
-        "protected": "该频道/群组的内容受所有者保护（禁止保存），我无法从那里获取媒体。",
-        "unavailable": "此功能不属于此版本的 Save Aí。这里没有 Telegram 账户登录，也无法访问私人/受保护内容——只有公开频道/群组的媒体。",
-        "checkout_missing": "{plano} 套餐的付款尚未配置。😕\n你的参考码: <code>{referencia}</code>。请联系支持（/suporte）完成订阅。",
-        "buy_intro": "套餐 <b>{plano}</b> — R$ {preco}/月。\n参考码: <code>{referencia}</code>\n在此付款: {url}\n付款确认后，套餐有效30天。",
-        "searching": "搜索中… 🔎",
-        "done": "📥 完成 — 长按媒体即可保存。",
-        "only_id": "只有ID号码无法知道是哪个频道。😅 请发送完整链接或 <code>@canal {id}</code>。",
-        "not_found": "找不到该公开频道/群组。请检查名称以及它是否真的公开。",
-        "choose_language": "选择你的语言:",
-        "myplan": "你的套餐: <b>{plano}</b>\n今日已用: {usado} / {limite} 个文件\n有效期至: {validade}",
-        "cancelled": "已取消待处理操作: {n}。",
-        "status_empty": "你还没有任何请求。",
+        "menu": """📥 <b>SAVE AÍ</b>
+<i>直接在这里下载公开频道和群组的照片、视频和文件，无需离开 Telegram。</i>
+━━━━━━━━━━━━━━
+<b>怎么用？</b>
+
+🔗 <b>消息链接</b>
+<code>https://t.me/canal/123</code>
+
+⌨️ <b>频道＋消息编号</b>
+<code>@canal 123</code>
+
+📤 <b>转发的媒体</b>
+把照片或视频转发到这里，我会以可保存的文件形式返回。
+━━━━━━━━━━━━━━
+👇 <i>或从下方菜单选择：</i>""",
+        "help": """❓ <b>帮助 — SAVE AÍ</b>
+<i>三种下载方式，任你选：</i>
+━━━━━━━━━━━━━━
+🔗 <b>1. 消息链接</b>
+<code>https://t.me/canal/123</code>
+
+⌨️ <b>2. 频道＋消息编号</b>
+<code>@canal 123</code>
+
+📤 <b>3. 转发的媒体</b>
+转发到这里，我以可保存的文件返回。
+━━━━━━━━━━━━━━
+<blockquote>/mypremium — 你的套餐和今日用量
+/upgrade — 查看并订阅套餐
+/language — 更换语言
+/status — 你的请求
+/suporte — 联系我们
+/myid — 你的 Telegram ID</blockquote>
+🔒 <i>我无法从私人频道/群组或所有者禁止保存的地方获取——只有公开内容。</i>""",
+        "plans": """💎 <b>SAVE AÍ 套餐</b>
+<i>每天更多文件，简单无忧。</i>
+━━━━━━━━━━━━━━
+🆓 <b>FREE</b> · 免费
+📁 每天 <b>2</b> 个文件
+
+🥉 <b>BRONZE</b> · <b>R$ 9,90/月</b>
+📁 每天 <b>20</b> 个文件
+
+🥈 <b>SILVER</b> · <b>R$ 19,90/月</b>
+📁 每天 <b>100</b> 个文件
+
+👑 <b>GOLD</b> · <b>R$ 39,90/月</b>
+♾️ <b>无限</b>文件
+━━━━━━━━━━━━━━
+🗓️ 付费套餐有效期<b>30天</b>，额度每天午夜刷新。
+👇 <i>点一个套餐订阅：</i>""",
+        "quota": """⏳ <b>今日额度已用完</b>
+━━━━━━━━━━━━━━
+你已用完套餐今天的 <b>{limite} 个文件</b>。😕
+
+🌙 额度在<b>午夜</b>（巴西利亚时间）刷新。
+🚀 今天想下更多？升级到更大的套餐：""",
+        "error": """😕 <b>无法获取</b>
+━━━━━━━━━━━━━━
+可能是消息编号不存在、没有媒体，或是文件/音频（公开预览只显示照片和视频）。
+
+💡 <i>提示：把媒体转发到这里，我会以可保存的文件返回。</i>""",
+        "support": """🆘 <b>SAVE AÍ 支持</b>
+<i>需要帮助？我们就在这里回复。</i>
+━━━━━━━━━━━━━━
+这样发送你的消息：
+
+<code>/suporte 你的消息</code>
+
+💬 描述一下问题——如果是下载问题，贴上你试过的链接。""",
+        "support_opened": """✅ <b>工单 #{id} 已创建</b>
+━━━━━━━━━━━━━━
+管理员已收到通知，会在这里回复。💬
+<i>同时你可以照常使用机器人。</i>""",
+        "private": """🔒 <b>该链接是私人的</b>
+━━━━━━━━━━━━━━
+私人频道/群组的链接（<code>t.me/c/...</code> 或邀请）我无法获取。
+
+✅ 只支持<b>公开</b>频道/群组，像这样：
+<code>https://t.me/canal/123</code>""",
+        "protected": """🛡️ <b>受保护的内容</b>
+━━━━━━━━━━━━━━
+该频道/群组的所有者禁止保存，我无法从那里获取媒体。😕
+
+💡 <i>试试没有这种保护的公开频道/群组。</i>""",
+        "unavailable": """🚫 <b>功能不可用</b>
+━━━━━━━━━━━━━━
+此功能不属于此版本的 Save Aí。
+
+这里没有 Telegram 账户登录，也无法访问私人/受保护内容——只有<b>公开</b>频道/群组的媒体。📥""",
+        "checkout_missing": """🧾 <b>就差一点！</b>
+━━━━━━━━━━━━━━
+{plano} 套餐的付款尚未配置。😕
+
+🔖 参考码: <code>{referencia}</code>
+
+💬 把这个参考码发给下方支持，我们帮你完成订阅。""",
+        "buy_intro": """🛒 <b>订阅 {plano}</b>
+━━━━━━━━━━━━━━
+💎 套餐: <b>{plano}</b>
+💰 价格: <b>R$ {preco}/月</b>
+🗓️ 有效期：确认后<b>30天</b>
+🔖 参考码: <code>{referencia}</code>
+━━━━━━━━━━━━━━
+👇 <i>点按钮付款。付款确认后，套餐会自动激活。</i>""",
+        "searching": """🔎 <b>正在查找你的媒体…</b> ⏳""",
+        "done": """✅ <b>完成！</b> 📥 长按媒体即可保存。""",
+        "only_id": """🤔 <b>是哪个频道？</b>
+━━━━━━━━━━━━━━
+只有ID号码无法知道是哪个频道。😅
+
+发送完整链接，或这样：
+<code>@canal {id}</code>""",
+        "not_found": """🔍 <b>找不到频道</b>
+━━━━━━━━━━━━━━
+找不到该公开频道/群组。😕
+
+检查名称以及它是否真的<b>公开</b>，然后重试。""",
+        "choose_language": """🌐 <b>语言</b>
+<i>选择机器人语言：</i>
+━━━━━━━━━━━━━━""",
+        "myplan": """👤 <b>我的套餐</b>
+━━━━━━━━━━━━━━
+{emoji} 当前套餐: <b>{plano}</b>
+
+📊 今日已用：<b>{usado} / {limite}</b> 个文件
+{barra}
+
+🗓️ 有效期至: <b>{validade}</b>
+━━━━━━━━━━━━━━
+<i>额度每天午夜（巴西利亚时间）刷新。</i>""",
+        "cancelled": """🧹 <b>清理完成！</b>已取消待处理操作：<b>{n}</b>。""",
+        "status_empty": """📋 <b>你的请求</b>
+━━━━━━━━━━━━━━
+你还没有任何请求。📭
+
+<i>发送公开链接或转发媒体开始吧！</i>""",
+        "myid": """🪪 <b>你的 TELEGRAM ID</b>
+━━━━━━━━━━━━━━
+<code>{id}</code>
+
+<i>点号码即可复制。</i>""",
     },
     "th": {
-        "menu": "สวัสดี! ฉันคือ <b>Save Aí</b> 📥\nส่งลิงก์จากช่อง/กลุ่ม<b>สาธารณะ</b> (<code>https://t.me/canal/123</code>) หรือ <code>@canal 123</code> หรือส่งต่อสื่อมาที่นี่ แล้วฉันจะส่งกลับเป็นไฟล์ให้บันทึก",
-        "help": "วิธีใช้:\n• ลิงก์สาธารณะ: <code>https://t.me/canal/123</code>\n• <code>@canal 123</code>\n• ส่งต่อสื่อมาที่นี่ ฉันจะส่งกลับเป็นไฟล์\n\nคำสั่ง: /mypremium (แพ็กเกจของคุณ), /upgrade (แพ็กเกจ), /language (ภาษา), /status (คำขอของคุณ), /suporte (ฝ่ายสนับสนุน), /myid\nฉันดึงจากช่อง/กลุ่มส่วนตัวหรือที่เจ้าของบล็อกการบันทึกไม่ได้",
-        "plans": "แพ็กเกจ Save Aí:\n• <b>FREE</b> — ฟรี 2 ไฟล์/วัน\n• <b>BRONZE</b> — R$ 9.90/เดือน 20 ไฟล์/วัน\n• <b>SILVER</b> — R$ 19.90/เดือน 100 ไฟล์/วัน\n• <b>GOLD</b> — R$ 39.90/เดือน ไม่จำกัดไฟล์\n\nสมัคร: /buy bronze, /buy silver หรือ /buy gold",
-        "quota": "โควตาวันนี้ของคุณหมดแล้ว ({limite} ไฟล์/วันในแพ็กเกจของคุณ) 😕\nจะรีเซ็ตตอนเที่ยงคืน (เวลาบราซิเลีย) หรืออัปเกรดด้วย /upgrade",
-        "error": "ดึงข้อความนั้นไม่ได้ 😕\nID อาจไม่มีอยู่ ไม่มีสื่อ หรือเป็นไฟล์/เสียง (ตัวอย่างสาธารณะแสดงเฉพาะรูปและวิดีโอ) กรณีนั้นให้ส่งต่อสื่อมาที่นี่",
-        "support": "ติดต่อฝ่ายสนับสนุน ส่ง: <code>/suporte ข้อความของคุณ</code>",
-        "support_opened": "เปิดเคส #{id} แล้ว ✅ แจ้งผู้ดูแลแล้ว จะตอบที่นี่",
-        "private": "ลิงก์นั้นมาจากช่อง/กลุ่ม<b>ส่วนตัว</b> (t.me/c/... หรือคำเชิญ) ฉันดึงไม่ได้\nใช้ได้เฉพาะช่อง/กลุ่มสาธารณะ: <code>https://t.me/canal/123</code>",
-        "protected": "ช่อง/กลุ่มนั้นมีเนื้อหาที่เจ้าของป้องกันไว้ (บล็อกการบันทึก) ฉันจึงดึงสื่อจากที่นั่นไม่ได้",
-        "unavailable": "ฟีเจอร์นี้ไม่มีใน Save Aí เวอร์ชันนี้ ที่นี่ไม่มีการเข้าสู่ระบบบัญชี Telegram และเข้าถึงเนื้อหาส่วนตัว/ที่ป้องกันไว้ไม่ได้ — เฉพาะสื่อจากช่อง/กลุ่มสาธารณะเท่านั้น",
-        "checkout_missing": "การชำระเงินแพ็กเกจ {plano} ยังไม่ได้ตั้งค่า 😕\nรหัสอ้างอิงของคุณ: <code>{referencia}</code> ติดต่อฝ่ายสนับสนุน (/suporte) เพื่อสมัครให้เสร็จ",
-        "buy_intro": "แพ็กเกจ <b>{plano}</b> — R$ {preco}/เดือน\nรหัสอ้างอิง: <code>{referencia}</code>\nชำระที่นี่: {url}\nเมื่อยืนยันการชำระเงิน แพ็กเกจจะใช้ได้ 30 วัน",
-        "searching": "กำลังค้นหา… 🔎",
-        "done": "📥 เสร็จแล้ว — กดสื่อค้างไว้เพื่อบันทึก",
-        "only_id": "เลข ID อย่างเดียวไม่บอกว่าเป็นช่องไหน 😅 ส่งลิงก์เต็มหรือ <code>@canal {id}</code>",
-        "not_found": "ไม่พบช่อง/กลุ่มสาธารณะนั้น ตรวจสอบชื่อและว่าเป็นสาธารณะจริง",
-        "choose_language": "เลือกภาษาของคุณ:",
-        "myplan": "แพ็กเกจของคุณ: <b>{plano}</b>\nใช้วันนี้: {usado} จาก {limite} ไฟล์\nใช้ได้ถึง: {validade}",
-        "cancelled": "ยกเลิกการดำเนินการที่รออยู่: {n}",
-        "status_empty": "คุณยังไม่มีคำขอ",
+        "menu": """📥 <b>SAVE AÍ</b>
+<i>ดาวน์โหลดรูป วิดีโอ และไฟล์จากช่องและกลุ่มสาธารณะ — ที่นี่เลย ไม่ต้องออกจาก Telegram</i>
+━━━━━━━━━━━━━━
+<b>ใช้ยังไง?</b>
+
+🔗 <b>ลิงก์ข้อความ</b>
+<code>https://t.me/canal/123</code>
+
+⌨️ <b>ช่อง + เลขข้อความ</b>
+<code>@canal 123</code>
+
+📤 <b>สื่อที่ส่งต่อ</b>
+ส่งต่อรูปหรือวิดีโอมาที่นี่ แล้วฉันจะส่งกลับเป็นไฟล์พร้อมบันทึก
+━━━━━━━━━━━━━━
+👇 <i>หรือเลือกจากเมนูด้านล่าง:</i>""",
+        "help": """❓ <b>ช่วยเหลือ — SAVE AÍ</b>
+<i>ดาวน์โหลดได้ 3 วิธี เลือกเลย:</i>
+━━━━━━━━━━━━━━
+🔗 <b>1. ลิงก์ข้อความ</b>
+<code>https://t.me/canal/123</code>
+
+⌨️ <b>2. ช่อง + เลขข้อความ</b>
+<code>@canal 123</code>
+
+📤 <b>3. สื่อที่ส่งต่อ</b>
+ส่งต่อมาที่นี่ ฉันจะส่งกลับเป็นไฟล์ให้บันทึก
+━━━━━━━━━━━━━━
+<blockquote>/mypremium — แพ็กเกจและการใช้วันนี้ของคุณ
+/upgrade — ดูและสมัครแพ็กเกจ
+/language — เปลี่ยนภาษา
+/status — คำขอของคุณ
+/suporte — คุยกับเรา
+/myid — ID Telegram ของคุณ</blockquote>
+🔒 <i>ฉันดึงจากช่อง/กลุ่มส่วนตัวหรือที่เจ้าของบล็อกการบันทึกไม่ได้ — เฉพาะเนื้อหาสาธารณะเท่านั้น</i>""",
+        "plans": """💎 <b>แพ็กเกจ SAVE AÍ</b>
+<i>ไฟล์ต่อวันมากขึ้น ไม่ยุ่งยาก</i>
+━━━━━━━━━━━━━━
+🆓 <b>FREE</b> · ฟรี
+📁 <b>2</b> ไฟล์ต่อวัน
+
+🥉 <b>BRONZE</b> · <b>R$ 9,90/เดือน</b>
+📁 <b>20</b> ไฟล์ต่อวัน
+
+🥈 <b>SILVER</b> · <b>R$ 19,90/เดือน</b>
+📁 <b>100</b> ไฟล์ต่อวัน
+
+👑 <b>GOLD</b> · <b>R$ 39,90/เดือน</b>
+♾️ ไฟล์<b>ไม่จำกัด</b>
+━━━━━━━━━━━━━━
+🗓️ แพ็กเกจแบบจ่ายใช้ได้ <b>30 วัน</b> และโควตารีเซ็ตทุกวันตอนเที่ยงคืน
+👇 <i>แตะแพ็กเกจเพื่อสมัคร:</i>""",
+        "quota": """⏳ <b>โควตาวันนี้หมดแล้ว</b>
+━━━━━━━━━━━━━━
+คุณใช้ <b>{limite} ไฟล์</b>ของวันนี้ในแพ็กเกจหมดแล้ว 😕
+
+🌙 โควตาจะรีเซ็ต<b>ตอนเที่ยงคืน</b> (เวลาบราซิเลีย)
+🚀 อยากได้เพิ่มวันนี้? อัปเกรดเป็นแพ็กเกจใหญ่กว่า:""",
+        "error": """😕 <b>ดึงไม่ได้</b>
+━━━━━━━━━━━━━━
+เลขข้อความอาจไม่มีอยู่ ไม่มีสื่อ หรือเป็นไฟล์/เสียง (ตัวอย่างสาธารณะแสดงเฉพาะรูปและวิดีโอ)
+
+💡 <i>เคล็ดลับ: ส่งต่อสื่อมาที่นี่ แล้วฉันจะส่งกลับเป็นไฟล์ให้บันทึก</i>""",
+        "support": """🆘 <b>ฝ่ายสนับสนุน SAVE AÍ</b>
+<i>ต้องการความช่วยเหลือ? เราตอบที่นี่เลย</i>
+━━━━━━━━━━━━━━
+ส่งข้อความของคุณแบบนี้:
+
+<code>/suporte ข้อความของคุณ</code>
+
+💬 อธิบายปัญหา — ถ้าเกี่ยวกับการดาวน์โหลด วางลิงก์ที่ลองใช้มาด้วย""",
+        "support_opened": """✅ <b>เปิดเคส #{id} แล้ว</b>
+━━━━━━━━━━━━━━
+แจ้งผู้ดูแลแล้ว จะตอบที่นี่ 💬
+<i>ระหว่างนี้ใช้บอทต่อได้ตามปกติ</i>""",
+        "private": """🔒 <b>ลิงก์นั้นเป็นส่วนตัว</b>
+━━━━━━━━━━━━━━
+ลิงก์จากช่อง/กลุ่มส่วนตัว (<code>t.me/c/...</code> หรือคำเชิญ) ฉันดึงไม่ได้
+
+✅ ใช้ได้เฉพาะช่อง/กลุ่ม<b>สาธารณะ</b> แบบนี้:
+<code>https://t.me/canal/123</code>""",
+        "protected": """🛡️ <b>เนื้อหาที่ป้องกันไว้</b>
+━━━━━━━━━━━━━━
+ช่อง/กลุ่มนั้นเจ้าของบล็อกการบันทึกไว้ ฉันจึงดึงสื่อจากที่นั่นไม่ได้ 😕
+
+💡 <i>ลองช่อง/กลุ่มสาธารณะที่ไม่มีการป้องกันแบบนั้น</i>""",
+        "unavailable": """🚫 <b>ฟีเจอร์ใช้ไม่ได้</b>
+━━━━━━━━━━━━━━
+ฟีเจอร์นี้ไม่มีใน Save Aí เวอร์ชันนี้
+
+ที่นี่ไม่มีการเข้าสู่ระบบบัญชี Telegram และเข้าถึงเนื้อหาส่วนตัว/ที่ป้องกันไว้ไม่ได้ — เฉพาะสื่อจากช่อง/กลุ่ม<b>สาธารณะ</b>เท่านั้น 📥""",
+        "checkout_missing": """🧾 <b>เกือบเสร็จแล้ว!</b>
+━━━━━━━━━━━━━━
+การชำระเงินแพ็กเกจ {plano} ยังไม่ได้ตั้งค่า 😕
+
+🔖 รหัสอ้างอิง: <code>{referencia}</code>
+
+💬 ติดต่อฝ่ายสนับสนุนด้านล่างพร้อมรหัสนี้ แล้วเราจะสมัครให้เสร็จ""",
+        "buy_intro": """🛒 <b>สมัคร {plano}</b>
+━━━━━━━━━━━━━━
+💎 แพ็กเกจ: <b>{plano}</b>
+💰 ราคา: <b>R$ {preco}/เดือน</b>
+🗓️ ใช้ได้: <b>30 วัน</b>หลังยืนยัน
+🔖 รหัสอ้างอิง: <code>{referencia}</code>
+━━━━━━━━━━━━━━
+👇 <i>แตะปุ่มเพื่อชำระเงิน เมื่อยืนยันการชำระเงิน แพ็กเกจจะเปิดใช้โดยอัตโนมัติ</i>""",
+        "searching": """🔎 <b>กำลังค้นหาสื่อของคุณ…</b> ⏳""",
+        "done": """✅ <b>เสร็จแล้ว!</b> 📥 กดสื่อค้างไว้เพื่อบันทึก""",
+        "only_id": """🤔 <b>ช่องไหน?</b>
+━━━━━━━━━━━━━━
+เลข ID อย่างเดียวไม่บอกว่าเป็นช่องไหน 😅
+
+ส่งลิงก์เต็ม หรือแบบนี้:
+<code>@canal {id}</code>""",
+        "not_found": """🔍 <b>ไม่พบช่อง</b>
+━━━━━━━━━━━━━━
+ไม่พบช่อง/กลุ่มสาธารณะนั้น 😕
+
+ตรวจสอบชื่อและว่าเป็น<b>สาธารณะ</b>จริง แล้วลองอีกครั้ง""",
+        "choose_language": """🌐 <b>ภาษา</b>
+<i>เลือกภาษาของบอท:</i>
+━━━━━━━━━━━━━━""",
+        "myplan": """👤 <b>แพ็กเกจของฉัน</b>
+━━━━━━━━━━━━━━
+{emoji} แพ็กเกจปัจจุบัน: <b>{plano}</b>
+
+📊 ใช้วันนี้: <b>{usado} จาก {limite}</b> ไฟล์
+{barra}
+
+🗓️ ใช้ได้ถึง: <b>{validade}</b>
+━━━━━━━━━━━━━━
+<i>โควตารีเซ็ตทุกวันตอนเที่ยงคืน (เวลาบราซิเลีย)</i>""",
+        "cancelled": """🧹 <b>เรียบร้อย!</b> ยกเลิกการดำเนินการที่รออยู่: <b>{n}</b>""",
+        "status_empty": """📋 <b>คำขอของคุณ</b>
+━━━━━━━━━━━━━━
+คุณยังไม่มีคำขอ 📭
+
+<i>ส่งลิงก์สาธารณะหรือส่งต่อสื่อเพื่อเริ่มเลย!</i>""",
+        "myid": """🪪 <b>ID TELEGRAM ของคุณ</b>
+━━━━━━━━━━━━━━
+<code>{id}</code>
+
+<i>แตะตัวเลขเพื่อคัดลอก</i>""",
     },
 }
 
@@ -335,31 +1559,112 @@ def send(chat_id: int, text: str, botoes=None) -> None:
     api("sendMessage", payload, timeout=30)
 
 
+
+# Rótulos dos botões nos 10 idiomas (textos curtos: não cortam no celular).
+ROTULOS = {
+    "pt": dict(planos="💎 Planos", meuplano="👤 Meu plano", idioma="🌐 Idioma",
+               ajuda="❓ Ajuda", suporte="🆘 Suporte",
+               voltar="⬅️ Voltar ao menu", pagar="💳 Pagar agora"),
+    "en": dict(planos="💎 Plans", meuplano="👤 My plan", idioma="🌐 Language",
+               ajuda="❓ Help", suporte="🆘 Support",
+               voltar="⬅️ Back to menu", pagar="💳 Pay now"),
+    "es": dict(planos="💎 Planes", meuplano="👤 Mi plan", idioma="🌐 Idioma",
+               ajuda="❓ Ayuda", suporte="🆘 Soporte",
+               voltar="⬅️ Volver al menú", pagar="💳 Pagar ahora"),
+    "it": dict(planos="💎 Piani", meuplano="👤 Il mio piano", idioma="🌐 Lingua",
+               ajuda="❓ Aiuto", suporte="🆘 Supporto",
+               voltar="⬅️ Torna al menu", pagar="💳 Paga ora"),
+    "fr": dict(planos="💎 Plans", meuplano="👤 Mon plan", idioma="🌐 Langue",
+               ajuda="❓ Aide", suporte="🆘 Support",
+               voltar="⬅️ Retour au menu", pagar="💳 Payer"),
+    "de": dict(planos="💎 Pläne", meuplano="👤 Mein Plan", idioma="🌐 Sprache",
+               ajuda="❓ Hilfe", suporte="🆘 Support",
+               voltar="⬅️ Zurück zum Menü", pagar="💳 Jetzt zahlen"),
+    "ru": dict(planos="💎 Планы", meuplano="👤 Мой план", idioma="🌐 Язык",
+               ajuda="❓ Помощь", suporte="🆘 Поддержка",
+               voltar="⬅️ Назад в меню", pagar="💳 Оплатить"),
+    "ja": dict(planos="💎 プラン", meuplano="👤 マイプラン", idioma="🌐 言語",
+               ajuda="❓ ヘルプ", suporte="🆘 サポート",
+               voltar="⬅️ メニューに戻る", pagar="💳 今すぐ支払う"),
+    "zh": dict(planos="💎 套餐", meuplano="👤 我的套餐", idioma="🌐 语言",
+               ajuda="❓ 帮助", suporte="🆘 支持",
+               voltar="⬅️ 返回菜单", pagar="💳 立即付款"),
+    "th": dict(planos="💎 แพ็กเกจ", meuplano="👤 แพ็กเกจของฉัน",
+               idioma="🌐 ภาษา", ajuda="❓ ช่วยเหลือ",
+               suporte="🆘 ฝ่ายสนับสนุน", voltar="⬅️ กลับไปเมนู",
+               pagar="💳 ชำระเงินเลย"),
+}
+BANDEIRAS = {"pt": "🇧🇷", "en": "🇬🇧", "es": "🇪🇸", "it": "🇮🇹", "fr": "🇫🇷",
+             "de": "🇩🇪", "ru": "🇷🇺", "ja": "🇯🇵", "zh": "🇨🇳", "th": "🇹🇭"}
+EMOJI_PLANO = {"free": "🆓", "bronze": "🥉", "silver": "🥈", "gold": "👑"}
+
+
+def rotulo(idioma: str, chave: str) -> str:
+    return ROTULOS.get(idioma, ROTULOS["en"])[chave]
+
+
+def _btn(texto: str, callback: str) -> dict:
+    return {"text": texto, "callback_data": callback}
+
+
+def botoes_voltar(idioma: str):
+    return [[_btn(rotulo(idioma, "voltar"), "menu:voltar")]]
+
+
 def botoes_menu(idioma: str):
-    rotulos = {
-        "pt": ("📋 Planos", "👤 Meu plano", "🌐 Idioma", "🆘 Suporte"),
-        "en": ("📋 Plans", "👤 My plan", "🌐 Language", "🆘 Support"),
-    }.get(idioma, ("📋 Plans", "👤 My plan", "🌐 Language", "🆘 Support"))
     return [
-        [{"text": rotulos[0], "callback_data": "menu:planos"},
-         {"text": rotulos[1], "callback_data": "menu:meuplano"}],
-        [{"text": rotulos[2], "callback_data": "menu:idioma"},
-         {"text": rotulos[3], "callback_data": "menu:suporte"}],
+        [_btn(rotulo(idioma, "planos"), "menu:planos"),
+         _btn(rotulo(idioma, "meuplano"), "menu:meuplano")],
+        [_btn(rotulo(idioma, "idioma"), "menu:idioma"),
+         _btn(rotulo(idioma, "ajuda"), "menu:ajuda")],
+        [_btn(rotulo(idioma, "suporte"), "menu:suporte")],
     ]
 
 
-def botoes_planos():
-    return [[
-        {"text": "BRONZE R$ 9,90", "callback_data": "buy:bronze"},
-        {"text": "SILVER R$ 19,90", "callback_data": "buy:silver"},
-        {"text": "GOLD R$ 39,90", "callback_data": "buy:gold"},
-    ]]
+def botoes_planos(idioma: str = "pt"):
+    """Um plano por linha, texto curto: nunca corta no celular."""
+    return [
+        [_btn("🥉 BRONZE · R$ 9,90", "buy:bronze")],
+        [_btn("🥈 SILVER · R$ 19,90", "buy:silver")],
+        [_btn("👑 GOLD · R$ 39,90", "buy:gold")],
+        [_btn(rotulo(idioma, "voltar"), "menu:voltar")],
+    ]
 
 
-def botoes_idiomas():
-    itens = [{"text": nome, "callback_data": f"lang:{codigo}"}
-             for codigo, nome in IDIOMAS.items()]
-    return [itens[i:i + 2] for i in range(0, len(itens), 2)]
+def botoes_idiomas(idioma_atual: str = "pt"):
+    itens = []
+    for codigo, nome in IDIOMAS.items():
+        marca = " ✅" if codigo == idioma_atual else ""
+        itens.append(_btn(f"{BANDEIRAS[codigo]} {nome}{marca}",
+                          f"lang:{codigo}"))
+    linhas = [itens[i:i + 2] for i in range(0, len(itens), 2)]
+    linhas.append([_btn(rotulo(idioma_atual, "voltar"), "menu:voltar")])
+    return linhas
+
+
+def botoes_ajuda(idioma: str):
+    return [
+        [_btn(rotulo(idioma, "planos"), "menu:planos"),
+         _btn(rotulo(idioma, "suporte"), "menu:suporte")],
+        [_btn(rotulo(idioma, "voltar"), "menu:voltar")],
+    ]
+
+
+def editar(chat_id: int, message_id, text: str, botoes=None) -> None:
+    """Navegação editando a mesma mensagem (sem floodar o chat).
+    Sem message_id ou se a edição falhar, manda mensagem nova."""
+    if message_id:
+        payload = {"chat_id": chat_id, "message_id": message_id,
+                   "text": text, "parse_mode": "HTML",
+                   "disable_web_page_preview": True}
+        if botoes:
+            payload["reply_markup"] = {"inline_keyboard": botoes}
+        resp = api("editMessageText", payload, timeout=30)
+        if resp.get("ok"):
+            return
+        if "not modified" in str(resp.get("description", "")):
+            return
+    send(chat_id, text, botoes)
 
 
 
@@ -948,7 +2253,7 @@ def processar_pedido(conn, chat_id: int, user_id: int, idioma: str,
     if not reservar_cota(conn, user_id, 1):
         atualizar_solicitacao(conn, solicitacao_id, "sem_cota")
         limite = plano_atual(conn, user_id)["limite"]
-        send(chat_id, t(idioma, "quota", limite=limite), botoes_planos())
+        send(chat_id, t(idioma, "quota", limite=limite), botoes_planos(idioma))
         return False
     atualizar_solicitacao(conn, solicitacao_id, "processando")
     try:
@@ -969,32 +2274,46 @@ def texto_meu_plano(conn, user_id: int, idioma: str) -> str:
     atual = plano_atual(conn, user_id)
     uso = uso_dia(conn, user_id)
     limite = "∞" if atual["limite"] is None else str(atual["limite"])
+    if atual["limite"] is None:
+        barra = "♾️ ▰▰▰▰▰▰▰▰▰▰"
+    else:
+        cheios = min(10, round(10 * uso["entregues"] / atual["limite"]))
+        barra = "▰" * cheios + "▱" * (10 - cheios)
     if atual["dono"]:
-        validade = "dono (ilimitado)"
+        validade = "∞ 👑"
     elif atual["fim"]:
         validade = atual["fim"].astimezone(TZ_SP).strftime("%d/%m/%Y")
     else:
         validade = "—"
-    return t(idioma, "myplan", plano=PLANOS[atual["plano"]]["nome"],
+    return t(idioma, "myplan", emoji=EMOJI_PLANO[atual["plano"]],
+             plano=PLANOS[atual["plano"]]["nome"], barra=barra,
              usado=uso["entregues"], limite=limite, validade=validade)
 
 
-def tratar_buy(conn, chat_id: int, user_id: int, idioma: str, plano: str):
+def tratar_buy(conn, chat_id: int, user_id: int, idioma: str, plano: str,
+               message_id=None):
     plano = (plano or "").strip().lower()
     if plano not in PLANOS or plano == "free":
-        send(chat_id, t(idioma, "plans"), botoes_planos())
+        editar(chat_id, message_id, t(idioma, "plans"),
+               botoes_planos(idioma))
         return
     referencia = criar_referencia_pagamento(conn, user_id, plano)
     url = url_checkout_com_referencia(plano, referencia)
-    nome = PLANOS[plano]["nome"]
+    nome = f"{EMOJI_PLANO[plano]} {PLANOS[plano]['nome']}"
     if not url:
-        send(chat_id, t(idioma, "checkout_missing", plano=nome,
-                        referencia=referencia),
-             [[{"text": "🆘 Suporte", "callback_data": "menu:suporte"}]])
+        editar(chat_id, message_id,
+               t(idioma, "checkout_missing", plano=nome,
+                 referencia=referencia),
+               [[_btn(rotulo(idioma, "suporte"), "menu:suporte")],
+                [_btn(rotulo(idioma, "voltar"), "menu:voltar")]])
         return
     preco = f"{PLANOS[plano]['preco']:.2f}".replace(".", ",")
-    send(chat_id, t(idioma, "buy_intro", plano=nome, preco=preco,
-                    referencia=referencia, url=url))
+    editar(chat_id, message_id,
+           t(idioma, "buy_intro", plano=nome, preco=preco,
+             referencia=referencia),
+           [[{"text": rotulo(idioma, "pagar"), "url": url}],
+            [_btn(rotulo(idioma, "planos"), "menu:planos")],
+            [_btn(rotulo(idioma, "voltar"), "menu:voltar")]])
 
 
 # ---------------------------------------------------------------- admin
@@ -1101,21 +2420,32 @@ def tratar_callback(conn, callback: dict) -> None:
     api("answerCallbackQuery", {"callback_query_id": callback["id"]},
         timeout=15)
     dados = callback.get("data") or ""
+    message_id = msg.get("message_id")
     if dados.startswith("lang:"):
         novo = dados.split(":", 1)[1]
         if definir_idioma(conn, usuario["id"], novo):
-            send(chat_id, t(novo, "menu"), botoes_menu(novo))
+            editar(chat_id, message_id, t(novo, "menu"), botoes_menu(novo))
     elif dados.startswith("buy:"):
         tratar_buy(conn, chat_id, usuario["id"], idioma,
-                   dados.split(":", 1)[1])
+                   dados.split(":", 1)[1], message_id=message_id)
+    elif dados == "menu:voltar":
+        editar(chat_id, message_id, t(idioma, "menu"), botoes_menu(idioma))
     elif dados == "menu:planos":
-        send(chat_id, t(idioma, "plans"), botoes_planos())
+        editar(chat_id, message_id, t(idioma, "plans"),
+               botoes_planos(idioma))
     elif dados == "menu:meuplano":
-        send(chat_id, texto_meu_plano(conn, usuario["id"], idioma))
+        editar(chat_id, message_id,
+               texto_meu_plano(conn, usuario["id"], idioma),
+               [[_btn(rotulo(idioma, "planos"), "menu:planos")],
+                [_btn(rotulo(idioma, "voltar"), "menu:voltar")]])
     elif dados == "menu:idioma":
-        send(chat_id, t(idioma, "choose_language"), botoes_idiomas())
+        editar(chat_id, message_id, t(idioma, "choose_language"),
+               botoes_idiomas(idioma))
+    elif dados == "menu:ajuda":
+        editar(chat_id, message_id, t(idioma, "help"), botoes_ajuda(idioma))
     elif dados == "menu:suporte":
-        send(chat_id, t(idioma, "support"))
+        editar(chat_id, message_id, t(idioma, "support"),
+               botoes_voltar(idioma))
 
 
 def tratar_update(conn, update: dict) -> None:
@@ -1147,55 +2477,63 @@ def tratar_update(conn, update: dict) -> None:
         if esperado and enviado == esperado:
             set_state(conn, "dono_id", user_id)
             log_evento(conn, "dono_vinculado", f"user={user_id}")
-            send(chat_id, "Pronto, você é o dono desse bot. ✅\n\n"
+            send(chat_id, "👑 <b>Pronto, você é o dono desse bot!</b> ✅\n\n"
                  + t(idioma, "menu"), botoes_menu(idioma))
             return
 
     if comando in COMANDOS_SEM_FUNCAO:
-        send(chat_id, t(idioma, "unavailable"))
+        send(chat_id, t(idioma, "unavailable"), botoes_voltar(idioma))
         return
 
     if comando in COMANDOS_ADMIN and not admin:
-        send(chat_id, t(idioma, "unavailable"))
+        send(chat_id, t(idioma, "unavailable"), botoes_voltar(idioma))
         return
 
     if comando in ("start", "menu"):
         send(chat_id, t(idioma, "menu"), botoes_menu(idioma))
     elif comando in ("help", "ajuda"):
-        send(chat_id, t(idioma, "help"), botoes_menu(idioma))
+        send(chat_id, t(idioma, "help"), botoes_ajuda(idioma))
     elif comando == "language":
         if arg and definir_idioma(conn, user_id, arg.lower()):
             send(chat_id, t(arg.lower(), "menu"), botoes_menu(arg.lower()))
         else:
-            send(chat_id, t(idioma, "choose_language"), botoes_idiomas())
+            send(chat_id, t(idioma, "choose_language"), botoes_idiomas(idioma))
     elif comando == "mypremium":
-        send(chat_id, texto_meu_plano(conn, user_id, idioma), botoes_planos())
+        send(chat_id, texto_meu_plano(conn, user_id, idioma),
+             [[_btn(rotulo(idioma, "planos"), "menu:planos")],
+              [_btn(rotulo(idioma, "voltar"), "menu:voltar")]])
     elif comando == "upgrade":
-        send(chat_id, t(idioma, "plans"), botoes_planos())
+        send(chat_id, t(idioma, "plans"), botoes_planos(idioma))
     elif comando == "buy":
         tratar_buy(conn, chat_id, user_id, idioma, arg)
     elif comando == "myid":
-        send(chat_id, f"Seu ID do Telegram: <code>{user_id}</code>")
+        send(chat_id, t(idioma, "myid", id=user_id), botoes_voltar(idioma))
     elif comando == "status":
         linhas = conn.execute(
             "SELECT id, tipo, detalhe, status FROM solicitacoes "
             "WHERE user_id=? ORDER BY id DESC LIMIT 10", (user_id,),
         ).fetchall()
         if not linhas:
-            send(chat_id, t(idioma, "status_empty"))
+            send(chat_id, t(idioma, "status_empty"), botoes_voltar(idioma))
         else:
-            send(chat_id, "\n".join(
-                f"#{r[0]} {r[1]} {html.escape(r[2] or '')} — {r[3]}"
-                for r in linhas))
+            icones = {"concluida": "✅", "falhou": "❌", "sem_cota": "⏳",
+                      "processando": "🔎", "pendente": "🕐",
+                      "cancelada": "🧹"}
+            send(chat_id, "📋 <b>SOLICITAÇÕES</b>\n━━━━━━━━━━━━━━\n"
+                 + "\n".join(
+                     f"{icones.get(r[3], '•')} <b>#{r[0]}</b> {r[1]} "
+                     f"{html.escape(r[2] or '')} — <i>{r[3]}</i>"
+                     for r in linhas), botoes_voltar(idioma))
     elif comando == "cancel":
         n = cancelar_pendentes(conn, user_id=user_id)
-        send(chat_id, t(idioma, "cancelled", n=n))
+        send(chat_id, t(idioma, "cancelled", n=n), botoes_voltar(idioma))
     elif comando == "suporte":
         if not arg:
-            send(chat_id, t(idioma, "support"))
+            send(chat_id, t(idioma, "support"), botoes_voltar(idioma))
             return
         chamado_id = abrir_chamado(conn, user_id, arg)
-        send(chat_id, t(idioma, "support_opened", id=chamado_id))
+        send(chat_id, t(idioma, "support_opened", id=chamado_id),
+             botoes_voltar(idioma))
         dono = dono_id(conn)
         if dono and dono != user_id:
             send(dono, f"🆘 Novo chamado #{chamado_id} de "
@@ -1224,12 +2562,10 @@ def tratar_update(conn, update: dict) -> None:
             send(chat_id, f"✅ Plano {PLANOS[plano]['nome']} ativado pra "
                           f"<code>{alvo}</code> até "
                           f"{fim.astimezone(TZ_SP).strftime('%d/%m/%Y')}.")
-            send(alvo, t(idioma_de(conn, alvo), "myplan",
-                         plano=PLANOS[plano]["nome"],
-                         usado=uso_dia(conn, alvo)["entregues"],
-                         limite="∞" if PLANOS[plano]["limite"] is None
-                         else PLANOS[plano]["limite"],
-                         validade=fim.astimezone(TZ_SP).strftime("%d/%m/%Y")))
+            idioma_alvo = idioma_de(conn, alvo)
+            send(alvo, "🎉 <b>Plano ativado!</b>\n\n"
+                 + texto_meu_plano(conn, alvo, idioma_alvo),
+                 botoes_menu(idioma_alvo))
         except Exception:
             send(chat_id, "Uso: /ativarplano <user_id> <bronze|silver|gold> "
                           "[dias]")
@@ -1262,9 +2598,10 @@ def tratar_update(conn, update: dict) -> None:
         tipo, username, message_id = interpretar_texto(texto)
         if tipo == "privado":
             log_evento(conn, "recusa_privado", f"user={user_id}")
-            send(chat_id, t(idioma, "private"))
+            send(chat_id, t(idioma, "private"), botoes_voltar(idioma))
         elif tipo == "so_id":
-            send(chat_id, t(idioma, "only_id", id=message_id))
+            send(chat_id, t(idioma, "only_id", id=message_id),
+                 botoes_voltar(idioma))
         elif tipo == "publico":
             send(chat_id, t(idioma, "searching"))
             processar_pedido(
