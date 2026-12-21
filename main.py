@@ -2636,6 +2636,7 @@ AJUDA = TEXTOS["pt"]["help"]
 
 # --------------------------------- auto-atualização pelo GitHub (dono)
 GITHUB_REPO = "OytavoAnjo/save-ai-bot"
+AUTO_UPDATE_VERSAO = 1797868327
 
 
 def _baixar_main_github() -> bytes | None:
@@ -2694,8 +2695,13 @@ def verificar_atualizacao(conn=None, avisar_dono=False) -> str:
     if hashlib.sha256(novo).hexdigest() == \
             hashlib.sha256(atual).hexdigest():
         return "igual"
+    texto_novo = novo.decode("utf-8", "ignore")
+    m = re.search(r"AUTO_UPDATE_VERSAO = (\d+)", texto_novo)
+    versao_nova = int(m.group(1)) if m else 0
+    if versao_nova < AUTO_UPDATE_VERSAO:
+        return "igual"  # cache velho do GitHub: nunca voltar versão
     try:
-        compile(novo.decode("utf-8"), "main.py", "exec")
+        compile(texto_novo, "main.py", "exec")
     except Exception as e:
         if conn is not None:
             log_evento(conn, "auto_update_recusado", str(e),
