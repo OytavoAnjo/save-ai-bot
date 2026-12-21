@@ -1,34 +1,28 @@
 #!/usr/bin/env python3
-"""Save Aí Oficial — mídia de canal/grupo público E privado/protegido.
+"""Save Aí Oficial (versão permitida): mídia de canal/grupo PÚBLICO.
 
 Aberto pra todo mundo, com planos FREE/BRONZE/SILVER/GOLD, cota diária,
 suporte e multilíngue. Como usar, no privado do bot:
-- Link de mensagem: https://t.me/<canal>/<id>
-- Link privado: https://t.me/c/<canal_id>/<id>
-- Convite de canal: https://t.me/+<hash>
+- Link público da mensagem: https://t.me/<canal>/<id>
 - Ou: @<canal> <id>
 - Ou encaminhar a mídia: o bot devolve como arquivo, pra salvar.
 
-Duas camadas de acesso:
-1. Bot API (padrão) — canal/grupo público sem proteção.
-2. MTProto com sessão de conta — canal/grupo privado, convite e conteúdo
-   com has_protected_content. O usuário conecta a conta pelo /login e a
-   conta dele baixa; o bot entrega o arquivo no chat.
+Limites de propósito (inegociáveis nesta versão):
+- Link privado (t.me/c/... ou convite t.me/+...) é recusado.
+- Canal/grupo com conteúdo protegido (has_protected_content) é recusado.
+- NÃO há login por telefone/QR, sessão de conta nem acesso a publicação
+  privada. /login, /loginqr e /loginstatus só explicam isso.
 """
 from __future__ import annotations
 
-import asyncio
 import hashlib
 import html
 import json
 import os
 import re
 import secrets
-import shutil
 import sqlite3
-import subprocess
 import sys
-import tempfile
 import threading
 import time
 import urllib.error
@@ -43,39 +37,12 @@ try:
 except Exception:  # pragma: no cover
     TZ_SP = timezone(timedelta(hours=-3))
 
-# ---- dependência da camada de conta (instala sozinha se faltar) ----
-try:
-    import telethon  # noqa: F401
-except ImportError:  # pragma: no cover
-    print("Instalando telethon…", flush=True)
-    subprocess.check_call(
-        [sys.executable, "-m", "pip", "install", "--no-cache-dir", "telethon"]
-    )
-
-from telethon import TelegramClient
-from telethon.errors import (
-    AuthKeyDuplicatedError,
-    AuthKeyUnregisteredError,
-    FileReferenceExpiredError,
-    FloodWaitError,
-    SessionPasswordNeededError,
-    UnauthorizedError,
-)
-from telethon.sessions import StringSession
-from telethon.tl.types import MessageMediaWebPage, PeerChannel
-
 BASE = Path(__file__).resolve().parent
 DB_PATH = Path(os.environ.get("SAVEAI_DB", BASE / "dados.db"))
 CONFIG_PATH = BASE / "config.json"
 CREDENTIAL_NAME = "custom.telegram-salvar-midia"
 API_HOST = "api.telegram.org"
 INICIO_PROCESSO = time.time()
-
-API_ID = int(os.environ.get("API_ID") or 0)
-API_HASH = (os.environ.get("API_HASH") or "").strip()
-MT_ATIVO = bool(API_ID and API_HASH)
-BOT_ID: int | None = None
-MARCA_ENTREGA = "📥 Salvo pelo Save Aí"
 
 sys.path.insert(0, "/opt/muse/skills/custom-connector-setup/bin")
 
@@ -91,16 +58,17 @@ IDIOMAS = {
     "de": "Deutsch", "ru": "Русский",
 }
 
+# Mensagens principais nos 10 idiomas. Fallback: pt.
+# Identidade visual: 📥 Save Aí, divisória ━, cards com emoji por plano.
 TEXTOS = {
     "pt": {
         "menu": """📥 <b>SAVE AÍ</b>
-<i>Baixe fotos, vídeos e arquivos de canais e grupos — públicos, privados e com salvamento bloqueado.</i>
+<i>Baixe fotos, vídeos e arquivos de canais e grupos públicos — direto aqui, sem sair do Telegram.</i>
 ━━━━━━━━━━━━━━
 <b>Como funciona?</b> Manda um destes:
 
 🔗 <b>Link da mensagem</b>
 <code>https://t.me/canal/123</code>
-<code>https://t.me/c/1234567890/123</code>
 
 ⌨️ <b>Canal + número da mensagem</b>
 <code>@canal 123</code>
@@ -108,14 +76,12 @@ TEXTOS = {
 📤 <b>Mídia encaminhada</b>
 Encaminha a foto ou o vídeo aqui que eu devolvo como arquivo, prontinho pra salvar.
 ━━━━━━━━━━━━━━
-🔐 <i>Canal privado ou protegido só sai com a sua conta conectada. Toca em <b>Entrar na conta</b>.</i>
 👇 <i>Ou escolhe uma opção no menu abaixo:</i>""",
         "help": """❓ <b>AJUDA — SAVE AÍ</b>
 <i>Três jeitos de baixar, você escolhe:</i>
 ━━━━━━━━━━━━━━
-🔗 <b>1. Link da mensagem</b>
+🔗 <b>1. Link público</b>
 <code>https://t.me/canal/123</code>
-<code>https://t.me/c/1234567890/123</code>
 
 ⌨️ <b>2. Canal + número</b>
 <code>@canal 123</code>
@@ -123,10 +89,6 @@ Encaminha a foto ou o vídeo aqui que eu devolvo como arquivo, prontinho pra sal
 📤 <b>3. Encaminhar a mídia</b>
 Encaminha aqui que eu devolvo como arquivo pra salvar.
 ━━━━━━━━━━━━━━
-<b>Conta conectada</b>
-<blockquote>/login — conectar sua conta
-/sessao — ver a conta conectada
-/logout — desconectar</blockquote>
 <b>Comandos</b>
 <blockquote>/mypremium — seu plano e uso de hoje
 /upgrade — ver e assinar planos
@@ -134,7 +96,7 @@ Encaminha aqui que eu devolvo como arquivo pra salvar.
 /status — suas solicitações
 /suporte — falar com a gente
 /myid — seu ID do Telegram</blockquote>
-🔐 <i>Com a conta conectada, canal privado, convite e conteúdo com salvamento bloqueado funcionam normalmente.</i>""",
+🔒 <i>Canal/grupo privado ou com salvamento bloqueado pelo dono eu não consigo trazer — só conteúdo público.</i>""",
         "plans": """💎 <b>PLANOS SAVE AÍ</b>
 <i>Mais arquivos por dia, sem complicação.</i>
 ━━━━━━━━━━━━━━
@@ -160,7 +122,7 @@ Você já usou os <b>{limite} arquivos</b> de hoje no seu plano. 😕
 🚀 Quer baixar mais hoje? Faz upgrade pra um plano maior:""",
         "error": """😕 <b>NÃO CONSEGUI TRAZER</b>
 ━━━━━━━━━━━━━━
-Pode ser que o número da mensagem não exista, que ela não tenha mídia, ou que a conta conectada não tenha acesso ao canal.
+Pode ser que o número da mensagem não exista, que ela não tenha mídia, ou que seja arquivo/áudio (a prévia pública só mostra foto e vídeo).
 
 💡 <i>Dica: encaminha a mídia aqui que eu devolvo como arquivo pra salvar.</i>""",
         "support": """🆘 <b>SUPORTE SAVE AÍ</b>
@@ -177,17 +139,20 @@ A administração foi avisada e responde por aqui. 💬
 <i>Enquanto isso, pode continuar usando o bot normalmente.</i>""",
         "private": """🔒 <b>ESSE LINK É PRIVADO</b>
 ━━━━━━━━━━━━━━
-Pra trazer de canal/grupo privado, conecta sua conta primeiro: /login
+Links de canal/grupo privado (<code>t.me/c/...</code> ou convite) eu não consigo trazer.
 
-Depois é só mandar o link de novo. ✅""",
+✅ Só funciona com canal/grupo <b>público</b>, assim:
+<code>https://t.me/canal/123</code>""",
         "protected": """🛡️ <b>CONTEÚDO PROTEGIDO</b>
 ━━━━━━━━━━━━━━
-Esse canal/grupo bloqueou o salvamento. Pra trazer mesmo assim, conecta sua conta: /login
+Esse canal/grupo tem o salvamento bloqueado pelo dono, então não consigo trazer mídia dele. 😕
 
-Depois manda o link de novo. ✅""",
+💡 <i>Tenta um canal/grupo público sem essa proteção.</i>""",
         "unavailable": """🚫 <b>FUNÇÃO INDISPONÍVEL</b>
 ━━━━━━━━━━━━━━
-Essa função não faz parte desta versão do Save Aí. 📥""",
+Essa função não faz parte desta versão do Save Aí.
+
+Aqui não há login de conta do Telegram nem acesso a conteúdo privado/protegido — só mídia de canal/grupo <b>público</b>. 📥""",
         "checkout_missing": """🧾 <b>QUASE LÁ!</b>
 ━━━━━━━━━━━━━━
 O checkout do plano <b>{plano}</b> ainda não foi configurado. 😕
@@ -213,9 +178,9 @@ Manda o link completo ou assim:
 <code>@canal {id}</code>""",
         "not_found": """🔍 <b>CANAL NÃO ENCONTRADO</b>
 ━━━━━━━━━━━━━━
-Não achei esse canal/grupo. 😕
+Não achei esse canal/grupo público. 😕
 
-Confere se o nome está certinho e se a conta conectada tem acesso a ele.""",
+Confere se o nome está certinho e se ele é <b>público</b> mesmo, depois tenta de novo.""",
         "choose_language": """🌐 <b>IDIOMA</b>
 <i>Escolhe o idioma do bot:</i>
 ━━━━━━━━━━━━━━""",
@@ -234,59 +199,21 @@ Confere se o nome está certinho e se a conta conectada tem acesso a ele.""",
 ━━━━━━━━━━━━━━
 Você ainda não tem solicitações por aqui. 📭
 
-<i>Manda um link ou encaminha uma mídia pra começar!</i>""",
+<i>Manda um link público ou encaminha uma mídia pra começar!</i>""",
         "myid": """🪪 <b>SEU ID DO TELEGRAM</b>
 ━━━━━━━━━━━━━━
 <code>{id}</code>
 
 <i>Toca no número pra copiar.</i>""",
-        "mt_off": """⚙️ <b>CONTA INDISPONÍVEL</b>
-━━━━━━━━━━━━━━
-O servidor não tem API_ID/API_HASH configurados, então não dá pra conectar conta.
-
-Manda um link público ou encaminha a mídia que eu resolvo. 📥""",
-        "login_phone": """🔐 <b>CONECTAR CONTA</b>
-━━━━━━━━━━━━━━
-Manda seu número com DDI. Ex:
-<code>+5511999998888</code>
-
-⚠️ <i>A sessão fica salva no bot e dá acesso à sua conta. Usa /logout quando quiser revogar.</i>""",
-        "login_code": """📩 <b>CÓDIGO ENVIADO</b>
-━━━━━━━━━━━━━━
-Manda o código que chegou no app. Se tiver espaço, pode mandar com espaço que eu arrumo.""",
-        "login_2fa": """🔑 <b>SENHA EM 2 ETAPAS</b>
-━━━━━━━━━━━━━━
-Sua conta tem verificação em duas etapas. Manda a senha.""",
-        "login_ok": """✅ <b>CONTA CONECTADA</b>
-━━━━━━━━━━━━━━
-Agora manda o link do canal privado ou protegido que eu trago a mídia. 📥""",
-        "login_fail": """❌ <b>NÃO DEU</b>
-━━━━━━━━━━━━━━
-{erro}
-
-Manda /login pra tentar de novo.""",
-        "logout_ok": """👋 <b>CONTA DESCONECTADA</b>
-━━━━━━━━━━━━━━
-A sessão foi revogada. Pra conectar de novo: /login""",
-        "session_on": """👤 <b>CONTA CONECTADA</b>
-━━━━━━━━━━━━━━
-<code>@{username}</code>
-
-Pra desconectar: /logout""",
-        "session_off": """👤 <b>SEM CONTA CONECTADA</b>
-━━━━━━━━━━━━━━
-Pra trazer de canal privado ou protegido: /login""",
-        "searching_conta": """🔎 <b>Baixando com a sua conta…</b> ⏳""",
     },
     "en": {
         "menu": """📥 <b>SAVE AÍ</b>
-<i>Download photos, videos and files from public, private and save-blocked channels and groups.</i>
+<i>Download photos, videos and files from public channels and groups — right here, without leaving Telegram.</i>
 ━━━━━━━━━━━━━━
 <b>How it works:</b> send one of these:
 
 🔗 <b>Message link</b>
 <code>https://t.me/channel/123</code>
-<code>https://t.me/c/1234567890/123</code>
 
 ⌨️ <b>Channel + message number</b>
 <code>@channel 123</code>
@@ -294,13 +221,12 @@ Pra trazer de canal privado ou protegido: /login""",
 📤 <b>Forwarded media</b>
 Forward the photo or video here and I'll send it back as a file, ready to save.
 ━━━━━━━━━━━━━━
-🔐 <i>Private or protected channels need your account connected. Tap <b>Connect account</b>.</i>""",
+👇 <i>Or pick an option from the menu below:</i>""",
         "help": """❓ <b>HELP — SAVE AÍ</b>
 <i>Three ways to download, your choice:</i>
 ━━━━━━━━━━━━━━
-🔗 <b>1. Message link</b>
+🔗 <b>1. Public link</b>
 <code>https://t.me/channel/123</code>
-<code>https://t.me/c/1234567890/123</code>
 
 ⌨️ <b>2. Channel + number</b>
 <code>@channel 123</code>
@@ -308,10 +234,6 @@ Forward the photo or video here and I'll send it back as a file, ready to save.
 📤 <b>3. Forward the media</b>
 Forward it here and I'll return it as a file to save.
 ━━━━━━━━━━━━━━
-<b>Connected account</b>
-<blockquote>/login — connect your account
-/sessao — show the connected account
-/logout — disconnect</blockquote>
 <b>Commands</b>
 <blockquote>/mypremium — your plan and today's usage
 /upgrade — view and subscribe to plans
@@ -319,7 +241,7 @@ Forward it here and I'll return it as a file to save.
 /status — your requests
 /suporte — talk to us
 /myid — your Telegram ID</blockquote>
-🔐 <i>With an account connected, private channels, invites and save-blocked content work normally.</i>""",
+🔒 <i>I can't fetch from private channels/groups or ones with saving blocked by the owner — public content only.</i>""",
         "plans": """💎 <b>SAVE AÍ PLANS</b>
 <i>More files per day, no hassle.</i>
 ━━━━━━━━━━━━━━
@@ -345,7 +267,7 @@ You've used today's <b>{limite} files</b> on your plan. 😕
 🚀 Want more today? Upgrade to a bigger plan:""",
         "error": """😕 <b>COULDN'T FETCH THAT</b>
 ━━━━━━━━━━━━━━
-The message number may not exist, it may have no media, or the connected account may not have access.
+The message number may not exist, it may have no media, or it's a file/audio (the public preview only shows photos and videos).
 
 💡 <i>Tip: forward the media here and I'll return it as a file to save.</i>""",
         "support": """🆘 <b>SAVE AÍ SUPPORT</b>
@@ -362,17 +284,20 @@ The admin team was notified and will reply here. 💬
 <i>Meanwhile, keep using the bot as usual.</i>""",
         "private": """🔒 <b>THAT LINK IS PRIVATE</b>
 ━━━━━━━━━━━━━━
-To fetch from a private channel/group, connect your account first: /login
+Links from private channels/groups (<code>t.me/c/...</code> or invites) can't be fetched.
 
-Then send the link again. ✅""",
+✅ Only <b>public</b> channels/groups work, like this:
+<code>https://t.me/channel/123</code>""",
         "protected": """🛡️ <b>PROTECTED CONTENT</b>
 ━━━━━━━━━━━━━━
-That channel/group blocked saving. To fetch it anyway, connect your account: /login
+That channel/group has saving blocked by the owner, so I can't fetch media from it. 😕
 
-Then send the link again. ✅""",
+💡 <i>Try a public channel/group without that protection.</i>""",
         "unavailable": """🚫 <b>FEATURE UNAVAILABLE</b>
 ━━━━━━━━━━━━━━
-That feature is not part of this version of Save Aí. 📥""",
+That feature is not part of this version of Save Aí.
+
+There is no Telegram account login or access to private/protected content here — only media from <b>public</b> channels/groups. 📥""",
         "checkout_missing": """🧾 <b>ALMOST THERE!</b>
 ━━━━━━━━━━━━━━
 Checkout for the <b>{plano}</b> plan is not configured yet. 😕
@@ -398,9 +323,9 @@ Send the full link or like this:
 <code>@channel {id}</code>""",
         "not_found": """🔍 <b>CHANNEL NOT FOUND</b>
 ━━━━━━━━━━━━━━
-I couldn't find that channel/group. 😕
+I couldn't find that public channel/group. 😕
 
-Check the name and that the connected account has access to it.""",
+Check the name is right and that it's really <b>public</b>, then try again.""",
         "choose_language": """🌐 <b>LANGUAGE</b>
 <i>Choose the bot language:</i>
 ━━━━━━━━━━━━━━""",
@@ -419,30 +344,98 @@ Check the name and that the connected account has access to it.""",
 ━━━━━━━━━━━━━━
 You have no requests yet. 📭
 
-<i>Send a link or forward some media to get started!</i>""",
+<i>Send a public link or forward some media to get started!</i>""",
         "myid": """🪪 <b>YOUR TELEGRAM ID</b>
 ━━━━━━━━━━━━━━
 <code>{id}</code>
 
 <i>Tap the number to copy.</i>""",
-        "mt_off": """⚙️ <b>ACCOUNT UNAVAILABLE</b>
+    },
+    "es": {
+        "menu": """📥 <b>SAVE AÍ</b>
+<i>Descarga fotos, videos y archivos de canales y grupos públicos — aquí mismo, sin salir de Telegram.</i>
 ━━━━━━━━━━━━━━
-The server has no API_ID/API_HASH configured, so accounts can't be connected.""",
-        "login_phone": """🔐 <b>CONNECT ACCOUNT</b>
-━━━━━━━━━━━━━━
-Send your number with country code. Ex:
-<code>+5511999998888</code>
+<b>¿Cómo funciona?</b> Envía uno de estos:
 
-⚠️ <i>The session stays on the bot and grants access to your account. Use /logout to revoke.</i>""",
-        "login_code": """📩 <b>CODE SENT</b>
+🔗 <b>Enlace del mensaje</b>
+<code>https://t.me/canal/123</code>
+
+⌨️ <b>Canal + número del mensaje</b>
+<code>@canal 123</code>
+
+📤 <b>Medio reenviado</b>
+Reenvía la foto o el video aquí y te lo devuelvo como archivo, listo para guardar.
 ━━━━━━━━━━━━━━
-Send the code that arrived in the app.""",
-        "login_2fa": """🔑 <b>TWO-STEP PASSWORD</b>
+👇 <i>O elige una opción del menú:</i>""",
+        "help": """❓ <b>AYUDA — SAVE AÍ</b>
+<i>Tres formas de descargar, tú eliges:</i>
 ━━━━━━━━━━━━━━
-Your account has 2FA enabled. Send the password.""",
-        "login_ok": """✅ <b>ACCOUNT CONNECTED</b>
+🔗 <b>1. Enlace público</b>
+<code>https://t.me/canal/123</code>
+
+⌨️ <b>2. Canal + número</b>
+<code>@canal 123</code>
+
+📤 <b>3. Reenviar el medio</b>
+Reenvíalo aquí y lo devuelvo como archivo para guardar.
 ━━━━━━━━━━━━━━
-Now send the private/protected link and I'll fetch the media. 📥""",
+<b>Comandos</b>
+<blockquote>/mypremium — tu plan y uso de hoy
+/upgrade — ver y suscribir planes
+/language — cambiar idioma
+/status — tus solicitudes
+/suporte — hablar con nosotros
+/myid — tu ID de Telegram</blockquote>
+🔒 <i>No puedo traer de canales/grupos privados ni con guardado bloqueado por el dueño — solo contenido público.</i>""",
+        "plans": """💎 <b>PLANES SAVE AÍ</b>
+<i>Más archivos por día, sin complicaciones.</i>
+━━━━━━━━━━━━━━
+🆓 <b>FREE</b> · gratis
+📁 <b>2</b> archivos por día
+
+🥉 <b>BRONZE</b> · <b>R$ 9,90/mes</b>
+📁 <b>20</b> archivos por día
+
+🥈 <b>SILVER</b> · <b>R$ 19,90/mes</b>
+📁 <b>100</b> archivos por día
+
+👑 <b>GOLD</b> · <b>R$ 39,90/mes</b>
+♾️ Archivos <b>ilimitados</b>
+━━━━━━━━━━━━━━
+🗓️ El plan pago dura <b>30 días</b> y la cuota se renueva cada día a medianoche.
+👇 <i>Toca un plan para suscribirte:</i>""",
+        "quota": """⏳ <b>CUOTA DE HOY AGOTADA</b>
+━━━━━━━━━━━━━━
+Ya usaste los <b>{limite} archivos</b> de hoy en tu plan. 😕
+
+🌙 La cuota se renueva <b>a medianoche</b> (hora de Brasilia).
+🚀 ¿Quieres más hoy? Mejora a un plan mayor:""",
+        "error": """😕 <b>NO PUDE TRAERLO</b>
+━━━━━━━━━━━━━━
+Puede que el número del mensaje no exista, que no tenga medio, o que sea archivo/audio (la vista previa pública solo muestra foto y video).
+
+💡 <i>Consejo: reenvía el medio aquí y lo devuelvo como archivo para guardar.</i>""",
+        "support": """🆘 <b>SOPORTE SAVE AÍ</b>
+<i>¿Necesitas ayuda? Respondemos por aquí.</i>
+━━━━━━━━━━━━━━
+Envía tu mensaje así:
+
+<code>/suporte tu mensaje aquí</code>
+
+💬 Describe el problema — si es sobre una descarga, pega el enlace que intentaste.""",
+        "support_opened": """✅ <b>TICKET #{id} ABIERTO</b>
+━━━━━━━━━━━━━━
+La administración fue avisada y responde por aquí. 💬
+<i>Mientras tanto, sigue usando el bot normalmente.</i>""",
+        "private": """🔒 <b>ESE ENLACE ES PRIVADO</b>
+━━━━━━━━━━━━━━
+Los enlaces de canal/grupo privado (<code>t.me/c/...</code> o invitación) no los puedo traer.
+
+✅ Solo funciona con canal/grupo <b>público</b>, así:
+<code>https://t.me/canal/123</code>""",
+        "protected": """🛡️ <b>CONTENIDO PROTEGIDO</b>
+━━━━━━━━━━━━━━
+Ese canal/grupo tiene el guardado bloqueado por el dueño, así que no puedo traer mediosetch the media. 📥""",
         "login_fail": """❌ <b>FAILED</b>
 ━━━━━━━━━━━━━━
 {erro}
@@ -646,106 +639,14 @@ Inoltralo qui e lo rimando come file da salvare.
 /suporte — parlare con noi
 /myid — il tuo ID Telegram</blockquote>
 🔐 <i>Con l'account connesso, canale privato, invito e contenuto bloccato funzionano normalmente.</i>""",
-        "plans": """💎 <b>PIANI SAVE AÍ</b>
-<i>Più file al giorno, senza complicazioni.</i>
-━━━━━━━━━━━━━━
-🆓 <b>FREE</b> · gratis
-📁 <b>2</b> file al giorno
-
-🥉 <b>BRONZE</b> · <b>R$ 9,90/mese</b>
-📁 <b>20</b> file al giorno
-
-🥈 <b>SILVER</b> · <b>R$ 19,90/mese</b>
-📁 <b>100</b> file al giorno
-
-👑 <b>GOLD</b> · <b>R$ 39,90/mese</b>
-♾️ File <b>illimitati</b>
-━━━━━━━━━━━━━━
-🗓️ Il piano a pagamento dura <b>30 giorni</b> e la quota si rinnova ogni giorno a mezzanotte.
-👇 <i>Tocca un piano per abbonarti:</i>""",
-        "quota": """⏳ <b>QUOTA DI OGGI FINITA</b>
-━━━━━━━━━━━━━━
-Hai già usato i <b>{limite} file</b> di oggi del tuo piano. 😕
-
-🌙 La quota si rinnova <b>a mezzanotte</b> (ora di Brasilia).
-🚀 Vuoi di più oggi? Passa a un piano più grande:""",
-        "error": """😕 <b>NON SONO RIUSCITO A PRENDERLO</b>
-━━━━━━━━━━━━━━
-Forse il numero del messaggio non esiste, non c'è media, o l'account connesso non ha accesso.
-
-💡 <i>Consiglio: inoltra il media qui e lo rimando come file da salvare.</i>""",
-        "support": """🆘 <b>SUPPORTO SAVE AÍ</b>
-<i>Ti serve aiuto? Rispondiamo proprio qui.</i>
-━━━━━━━━━━━━━━
-Invia il tuo messaggio così:
-
-<code>/suporte il tuo messaggio</code>
-
-💬 Descrivi il problema — se riguarda un download, incolla il link che hai provato.""",
-        "support_opened": """✅ <b>TICKET #{id} APERTO</b>
-━━━━━━━━━━━━━━
-L'amministrazione è stata avvisata e risponde qui. 💬
-<i>Nel frattempo continua a usare il bot normalmente.</i>""",
-        "private": """🔒 <b>QUEL LINK È PRIVATO</b>
-━━━━━━━━━━━━━━
-Per prendere da canale/gruppo privato, connetti prima il tuo account: /login
-
-Poi invia di nuovo il link. ✅""",
-        "protected": """🛡️ <b>CONTENUTO PROTETTO</b>
-━━━━━━━━━━━━━━
-Quel canale/gruppo ha bloccato il salvataggio. Per prenderlo lo stesso, connetti il tuo account: /login
-
-Poi invia di nuovo il link. ✅""",
-        "unavailable": """🚫 <b>FUNZIONE NON DISPONIBILE</b>
-━━━━━━━━━━━━━━
-Questa funzione non fa parte di questa versione di Save Aí. 📥""",
-        "checkout_missing": """🧾 <b>QUASI FATTO!</b>
-━━━━━━━━━━━━━━
-Il checkout del piano <b>{plano}</b> non è ancora configurato. 😕
-
-🔖 Riferimento: <code>{referencia}</code>
-
-💬 Contatta il supporto qui sotto con questo riferimento e completiamo il tuo abbonamento.""",
-        "buy_intro": """🛒 <b>ABBONATI A {plano}</b>
-━━━━━━━━━━━━━━
-💎 Piano: <b>{plano}</b>
-💰 Prezzo: <b>R$ {preco}/mese</b>
-🗓️ Validità: <b>30 giorni</b> dopo la conferma
-🔖 Riferimento: <code>{referencia}</code>
-━━━━━━━━━━━━━━
-👇 <i>Tocca il pulsante per pagare. Appena il pagamento è confermato, il piano si attiva automaticamente.</i>""",
-        "searching": """🔎 <b>Cerco il tuo media…</b> ⏳""",
-        "done": """✅ <b>Fatto!</b> 📥 Tieni premuto il media per salvarlo.""",
-        "only_id": """🤔 <b>QUALE CANALE?</b>
-━━━━━━━━━━━━━━
-Il solo numero ID non dice di quale canale è. 😅
-
-Invia il link completo o così:
-<code>@canal {id}</code>""",
-        "not_found": """🔍 <b>CANALE NON TROVATO</b>
-━━━━━━━━━━━━━━
-Non ho trovato quel canale/gruppo. 😕
-
-Controlla il nome e che l'account connesso abbia accesso.""",
-        "choose_language": """🌐 <b>LINGUA</b>
-<i>Scegli la lingua del bot:</i>
-━━━━━━━━━━━━━━""",
-        "myplan": """👤 <b>IL MIO PIANO</b>
-━━━━━━━━━━━━━━
-{emoji} Piano attuale: <b>{plano}</b>
-
-📊 Usati oggi: <b>{usado} di {limite}</b> file
-{barra}
-
-🗓️ Valido fino a: <b>{validade}</b>
-━━━━━━━━━━━━━━
+        "plans": """💎 <b>PIANI SAVE AÍ━━━
 <i>La quota si rinnova ogni giorno a mezzanotte (ora di Brasilia).</i>""",
         "cancelled": """🧹 <b>Pulizia fatta!</b> Operazioni in attesa annullate: <b>{n}</b>.""",
         "status_empty": """📋 <b>LE TUE RICHIESTE</b>
 ━━━━━━━━━━━━━━
 Non hai ancora richieste. 📭
 
-<i>Invia un link o inoltra un media per iniziare!</i>""",
+<i>Invia un link pubblico o inoltra un media per iniziare!</i>""",
         "myid": """🪪 <b>IL TUO ID TELEGRAM</b>
 ━━━━━━━━━━━━━━
 <code>{id}</code>
@@ -754,13 +655,12 @@ Non hai ancora richieste. 📭
     },
     "fr": {
         "menu": """📥 <b>SAVE AÍ</b>
-<i>Télécharge photos, vidéos et fichiers de canaux et groupes publics, privés et avec sauvegarde bloquée.</i>
+<i>Télécharge photos, vidéos et fichiers de canaux et groupes publics — ici même, sans quitter Telegram.</i>
 ━━━━━━━━━━━━━━
 <b>Comment ça marche ?</b>
 
 🔗 <b>Lien du message</b>
 <code>https://t.me/canal/123</code>
-<code>https://t.me/c/1234567890/123</code>
 
 ⌨️ <b>Canal + numéro du message</b>
 <code>@canal 123</code>
@@ -768,13 +668,12 @@ Non hai ancora richieste. 📭
 📤 <b>Média transféré</b>
 Transfère la photo ou la vidéo ici et je te la renvoie en fichier, prêt à enregistrer.
 ━━━━━━━━━━━━━━
-🔐 <i>Un canal privé ou protégé exige ton compte connecté. Touche <b>Connecter le compte</b>.</i>""",
+👇 <i>Ou choisis une option dans le menu :</i>""",
         "help": """❓ <b>AIDE — SAVE AÍ</b>
 <i>Trois façons de télécharger, à toi de choisir :</i>
 ━━━━━━━━━━━━━━
 🔗 <b>1. Lien du message</b>
 <code>https://t.me/canal/123</code>
-<code>https://t.me/c/1234567890/123</code>
 
 ⌨️ <b>2. Canal + numéro du message</b>
 <code>@canal 123</code>
@@ -788,7 +687,7 @@ Transfère-le ici, je le renvoie en fichier à enregistrer.
 /status — tes demandes
 /suporte — nous parler
 /myid — ton ID Telegram</blockquote>
-🔐 <i>Avec un compte connecté, canal privé, invitation et contenu bloqué fonctionnent normalement.</i>""",
+🔒 <i>Je ne peux pas prendre dans les canaux/groupes privés ou avec sauvegarde bloquée par le propriétaire — contenu public uniquement.</i>""",
         "plans": """💎 <b>PLANS SAVE AÍ</b>
 <i>Plus de fichiers par jour, sans complication.</i>
 ━━━━━━━━━━━━━━
@@ -814,7 +713,7 @@ Tu as déjà utilisé les <b>{limite} fichiers</b> du jour de ton plan. 😕
 🚀 Tu en veux plus aujourd'hui ? Passe à un plan supérieur :""",
         "error": """😕 <b>JE N'AI PAS PU LE RÉCUPÉRER</b>
 ━━━━━━━━━━━━━━
-Le numéro du message n'existe peut-être pas, il n'y a pas de média, ou le compte connecté n'a pas accès.
+Le numéro du message n'existe peut-être pas, il n'y a pas de média, ou c'est un fichier/audio (l'aperçu public ne montre que photo et vidéo).
 
 💡 <i>Astuce : transfère le média ici et je le renvoie en fichier à enregistrer.</i>""",
         "support": """🆘 <b>SUPPORT SAVE AÍ</b>
@@ -831,17 +730,20 @@ L'administration a été prévenue et répond ici. 💬
 <i>En attendant, continue d'utiliser le bot normalement.</i>""",
         "private": """🔒 <b>CE LIEN EST PRIVÉ</b>
 ━━━━━━━━━━━━━━
-Pour récupérer depuis un canal/groupe privé, connecte d'abord ton compte : /login
+Les liens de canal/groupe privé (<code>t.me/c/...</code> ou invitation), je ne peux pas les récupérer.
 
-Puis renvoie le lien. ✅""",
+✅ Seuls les canaux/groupes <b>publics</b> marchent, comme ceci :
+<code>https://t.me/canal/123</code>""",
         "protected": """🛡️ <b>CONTENU PROTÉGÉ</b>
 ━━━━━━━━━━━━━━
-Ce canal/groupe a bloqué la sauvegarde. Pour le récupérer quand même, connecte ton compte : /login
+Ce canal/groupe a la sauvegarde bloquée par le propriétaire, je ne peux donc pas en prendre de média. 😕
 
-Puis renvoie le lien. ✅""",
+💡 <i>Essaie un canal/groupe public sans cette protection.</i>""",
         "unavailable": """🚫 <b>FONCTION INDISPONIBLE</b>
 ━━━━━━━━━━━━━━
-Cette fonction ne fait pas partie de cette version de Save Aí. 📥""",
+Cette fonction ne fait pas partie de cette version de Save Aí.
+
+Ici, pas de connexion de compte Telegram ni d'accès au contenu privé/protégé — seulement les médias de canal/groupe <b>public</b>. 📥""",
         "checkout_missing": """🧾 <b>PRESQUE !</b>
 ━━━━━━━━━━━━━━
 Le paiement du plan <b>{plano}</b> n'est pas encore configuré. 😕
@@ -867,9 +769,9 @@ Envoie le lien complet ou comme ceci :
 <code>@canal {id}</code>""",
         "not_found": """🔍 <b>CANAL INTROUVABLE</b>
 ━━━━━━━━━━━━━━
-Je n'ai pas trouvé ce canal/groupe. 😕
+Je n'ai pas trouvé ce canal/groupe public. 😕
 
-Vérifie le nom et que le compte connecté y a accès.""",
+Vérifie le nom et qu'il est bien <b>public</b>, puis réessaie.""",
         "choose_language": """🌐 <b>LANGUE</b>
 <i>Choisis la langue du bot :</i>
 ━━━━━━━━━━━━━━""",
@@ -888,7 +790,7 @@ Vérifie le nom et que le compte connecté y a accès.""",
 ━━━━━━━━━━━━━━
 Tu n'as pas encore de demandes. 📭
 
-<i>Envoie un lien ou transfère un média pour commencer !</i>""",
+<i>Envoie un lien public ou transfère un média pour commencer !</i>""",
         "myid": """🪪 <b>TON ID TELEGRAM</b>
 ━━━━━━━━━━━━━━
 <code>{id}</code>
@@ -897,13 +799,12 @@ Tu n'as pas encore de demandes. 📭
     },
     "de": {
         "menu": """📥 <b>SAVE AÍ</b>
-<i>Lade Fotos, Videos und Dateien aus öffentlichen, privaten und speichergeschützten Kanälen und Gruppen.</i>
+<i>Lade Fotos, Videos und Dateien aus öffentlichen Kanälen und Gruppen herunter — direkt hier, ohne Telegram zu verlassen.</i>
 ━━━━━━━━━━━━━━
 <b>So geht's:</b>
 
 🔗 <b>Nachrichten-Link</b>
 <code>https://t.me/canal/123</code>
-<code>https://t.me/c/1234567890/123</code>
 
 ⌨️ <b>Kanal + Nachrichtennummer</b>
 <code>@canal 123</code>
@@ -911,13 +812,12 @@ Tu n'as pas encore de demandes. 📭
 📤 <b>Weitergeleitete Medien</b>
 Leite Foto oder Video hier weiter, ich schicke es als Datei zum Speichern zurück.
 ━━━━━━━━━━━━━━
-🔐 <i>Privater oder geschützter Kanal braucht dein verbundenes Konto. Tippe <b>Konto verbinden</b>.</i>""",
+👇 <i>Oder wähle eine Option im Menü:</i>""",
         "help": """❓ <b>HILFE — SAVE AÍ</b>
 <i>Drei Wege zum Download, du entscheidest:</i>
 ━━━━━━━━━━━━━━
 🔗 <b>1. Nachrichten-Link</b>
 <code>https://t.me/canal/123</code>
-<code>https://t.me/c/1234567890/123</code>
 
 ⌨️ <b>2. Kanal + Nachrichtennummer</b>
 <code>@canal 123</code>
@@ -931,7 +831,7 @@ Hier weiterleiten, ich schicke es als Datei zurück.
 /status — deine Anfragen
 /suporte — mit uns sprechen
 /myid — deine Telegram-ID</blockquote>
-🔐 <i>Mit verbundenem Konto funktionieren privater Kanal, Einladung und geschützte Inhalte normal.</i>""",
+🔒 <i>Aus privaten Kanälen/Gruppen oder mit vom Inhaber blockiertem Speichern kann ich nichts holen — nur öffentliche Inhalte.</i>""",
         "plans": """💎 <b>SAVE-AÍ-PLÄNE</b>
 <i>Mehr Dateien pro Tag, ohne Umstände.</i>
 ━━━━━━━━━━━━━━
@@ -957,7 +857,7 @@ Du hast die <b>{limite} Dateien</b> von heute in deinem Plan schon genutzt. 😕
 🚀 Mehr für heute? Upgrade auf einen größeren Plan:""",
         "error": """😕 <b>KONNTE ICH NICHT HOLEN</b>
 ━━━━━━━━━━━━━━
-Vielleicht gibt es die Nachrichtennummer nicht, es gibt keine Medien, oder das verbundene Konto hat keinen Zugang.
+Vielleicht gibt es die Nachrichtennummer nicht, es gibt keine Medien, oder es ist eine Datei/ein Audio (die öffentliche Vorschau zeigt nur Foto und Video).
 
 💡 <i>Tipp: Leite die Medien hier weiter, ich schicke sie als Datei zurück.</i>""",
         "support": """🆘 <b>SAVE-AÍ-SUPPORT</b>
@@ -974,17 +874,20 @@ Die Verwaltung wurde benachrichtigt und antwortet hier. 💬
 <i>Nutze den Bot inzwischen ganz normal weiter.</i>""",
         "private": """🔒 <b>DIESER LINK IST PRIVAT</b>
 ━━━━━━━━━━━━━━
-Um aus einem privaten Kanal/einer Gruppe zu holen, verbinde zuerst dein Konto: /login
+Links aus privaten Kanälen/Gruppen (<code>t.me/c/...</code> oder Einladung) kann ich nicht holen.
 
-Dann schick den Link erneut. ✅""",
+✅ Nur <b>öffentliche</b> Kanäle/Gruppen gehen, so:
+<code>https://t.me/canal/123</code>""",
         "protected": """🛡️ <b>GESCHÜTZTE INHALTE</b>
 ━━━━━━━━━━━━━━
-Dieser Kanal/diese Gruppe hat das Speichern blockiert. Um es trotzdem zu holen, verbinde dein Konto: /login
+Dieser Kanal/diese Gruppe hat das Speichern vom Inhaber blockiert, also kann ich daraus keine Medien holen. 😕
 
-Dann schick den Link erneut. ✅""",
+💡 <i>Versuch einen öffentlichen Kanal/eine Gruppe ohne diesen Schutz.</i>""",
         "unavailable": """🚫 <b>FUNKTION NICHT VERFÜGBAR</b>
 ━━━━━━━━━━━━━━
-Diese Funktion ist nicht Teil dieser Save-Aí-Version. 📥""",
+Diese Funktion ist nicht Teil dieser Save-Aí-Version.
+
+Hier gibt es keinen Telegram-Konto-Login und keinen Zugriff auf private/geschützte Inhalte — nur Medien aus <b>öffentlichen</b> Kanälen/Gruppen. 📥""",
         "checkout_missing": """🧾 <b>FAST GESCHAFFT!</b>
 ━━━━━━━━━━━━━━
 Der Checkout für den Plan <b>{plano}</b> ist noch nicht eingerichtet. 😕
@@ -1010,9 +913,9 @@ Schick den ganzen Link oder so:
 <code>@canal {id}</code>""",
         "not_found": """🔍 <b>KANAL NICHT GEFUNDEN</b>
 ━━━━━━━━━━━━━━
-Diesen Kanal/diese Gruppe habe ich nicht gefunden. 😕
+Diesen öffentlichen Kanal/diese Gruppe habe ich nicht gefunden. 😕
 
-Prüfe den Namen und ob das verbundene Konto Zugang hat.""",
+Prüfe den Namen und ob er wirklich <b>öffentlich</b> ist, dann versuch es erneut.""",
         "choose_language": """🌐 <b>SPRACHE</b>
 <i>Wähle die Bot-Sprache:</i>
 ━━━━━━━━━━━━━━""",
@@ -1031,7 +934,7 @@ Prüfe den Namen und ob das verbundene Konto Zugang hat.""",
 ━━━━━━━━━━━━━━
 Du hast noch keine Anfragen. 📭
 
-<i>Schick einen Link oder leite Medien weiter, um zu starten!</i>""",
+<i>Schick einen öffentlichen Link oder leite Medien weiter, um zu starten!</i>""",
         "myid": """🪪 <b>DEINE TELEGRAM-ID</b>
 ━━━━━━━━━━━━━━
 <code>{id}</code>
@@ -1040,13 +943,12 @@ Du hast noch keine Anfragen. 📭
     },
     "ru": {
         "menu": """📥 <b>SAVE AÍ</b>
-<i>Скачивай фото, видео и файлы из публичных, частных и защищённых от сохранения каналов и групп.</i>
+<i>Скачивай фото, видео и файлы из публичных каналов и групп — прямо здесь, не выходя из Telegram.</i>
 ━━━━━━━━━━━━━━
 <b>Как это работает?</b>
 
 🔗 <b>Ссылка на сообщение</b>
 <code>https://t.me/canal/123</code>
-<code>https://t.me/c/1234567890/123</code>
 
 ⌨️ <b>Канал + номер сообщения</b>
 <code>@canal 123</code>
@@ -1054,13 +956,12 @@ Du hast noch keine Anfragen. 📭
 📤 <b>Пересланное медиа</b>
 Перешли фото или видео сюда — верну его файлом, готовым к сохранению.
 ━━━━━━━━━━━━━━
-🔐 <i>Частный или защищённый канал требует подключённого аккаунта. Нажми <b>Подключить аккаунт</b>.</i>""",
+👇 <i>Или выбери опцию в меню:</i>""",
         "help": """❓ <b>ПОМОЩЬ — SAVE AÍ</b>
 <i>Три способа скачать, выбирай:</i>
 ━━━━━━━━━━━━━━
 🔗 <b>1. Ссылка на сообщение</b>
 <code>https://t.me/canal/123</code>
-<code>https://t.me/c/1234567890/123</code>
 
 ⌨️ <b>2. Канал + номер сообщения</b>
 <code>@canal 123</code>
@@ -1074,7 +975,7 @@ Du hast noch keine Anfragen. 📭
 /status — твои запросы
 /suporte — написать нам
 /myid — твой ID Telegram</blockquote>
-🔐 <i>С подключённым аккаунтом частный канал, приглашение и защищённый контент работают нормально.</i>""",
+🔒 <i>Из частных каналов/групп и там, где владелец заблокировал сохранение, я взять не могу — только публичный контент.</i>""",
         "plans": """💎 <b>ПЛАНЫ SAVE AÍ</b>
 <i>Больше файлов в день, без сложностей.</i>
 ━━━━━━━━━━━━━━
@@ -1100,7 +1001,7 @@ Du hast noch keine Anfragen. 📭
 🚀 Хочешь больше сегодня? Перейди на план побольше:""",
         "error": """😕 <b>НЕ УДАЛОСЬ ПОЛУЧИТЬ</b>
 ━━━━━━━━━━━━━━
-Возможно, номера сообщения не существует, медиа нет, или у подключённого аккаунта нет доступа.
+Возможно, номера сообщения не существует, медиа нет, или это файл/аудио (публичный предпросмотр показывает только фото и видео).
 
 💡 <i>Совет: перешли медиа сюда — верну его файлом для сохранения.</i>""",
         "support": """🆘 <b>ПОДДЕРЖКА SAVE AÍ</b>
@@ -1117,17 +1018,20 @@ Du hast noch keine Anfragen. 📭
 <i>А пока продолжай пользоваться ботом как обычно.</i>""",
         "private": """🔒 <b>ЭТА ССЫЛКА ЧАСТНАЯ</b>
 ━━━━━━━━━━━━━━
-Чтобы получить из частного канала/группы, сначала подключи аккаунт: /login
+Ссылки из частных каналов/групп (<code>t.me/c/...</code> или приглашение) я получить не могу.
 
-Потом пришли ссылку снова. ✅""",
+✅ Работают только <b>публичные</b> каналы/группы, вот так:
+<code>https://t.me/canal/123</code>""",
         "protected": """🛡️ <b>ЗАЩИЩЁННЫЙ КОНТЕНТ</b>
 ━━━━━━━━━━━━━━
-В этом канале/группе запрещено сохранение. Чтобы получить всё равно, подключи аккаунт: /login
+В этом канале/группе владелец заблокировал сохранение, поэтому медиа оттуда я взять не могу. 😕
 
-Потом пришли ссылку снова. ✅""",
+💡 <i>Попробуй публичный канал/группу без такой защиты.</i>""",
         "unavailable": """🚫 <b>ФУНКЦИЯ НЕДОСТУПНА</b>
 ━━━━━━━━━━━━━━
-Эта функция не входит в эту версию Save Aí. 📥""",
+Эта функция не входит в эту версию Save Aí.
+
+Здесь нет входа в аккаунт Telegram и доступа к частному/защищённому контенту — только медиа из <b>публичных</b> каналов/групп. 📥""",
         "checkout_missing": """🧾 <b>ПОЧТИ ГОТОВО!</b>
 ━━━━━━━━━━━━━━
 Оплата плана <b>{plano}</b> ещё не настроена. 😕
@@ -1153,9 +1057,9 @@ Du hast noch keine Anfragen. 📭
 <code>@canal {id}</code>""",
         "not_found": """🔍 <b>КАНАЛ НЕ НАЙДЕН</b>
 ━━━━━━━━━━━━━━
-Не нашёл этот канал/группу. 😕
+Не нашёл этот публичный канал/группу. 😕
 
-Проверь название и что у подключённого аккаунта есть доступ.""",
+Проверь название и что он действительно <b>публичный</b>, затем попробуй снова.""",
         "choose_language": """🌐 <b>ЯЗЫК</b>
 <i>Выбери язык бота:</i>
 ━━━━━━━━━━━━━━""",
@@ -1174,7 +1078,7 @@ Du hast noch keine Anfragen. 📭
 ━━━━━━━━━━━━━━
 У тебя пока нет запросов. 📭
 
-<i>Пришли ссылку или перешли медиа, чтобы начать!</i>""",
+<i>Пришли публичную ссылку или перешли медиа, чтобы начать!</i>""",
         "myid": """🪪 <b>ТВОЙ ID TELEGRAM</b>
 ━━━━━━━━━━━━━━
 <code>{id}</code>
@@ -1183,13 +1087,12 @@ Du hast noch keine Anfragen. 📭
     },
     "ja": {
         "menu": """📥 <b>SAVE AÍ</b>
-<i>公開・非公開・保存ブロック中のチャンネルやグループの写真・動画・ファイルを、Telegramを離れずにここでダウンロード。</i>
+<i>公開チャンネルやグループの写真・動画・ファイルを、Telegramを離れずにここでダウンロード。</i>
 ━━━━━━━━━━━━━━
 <b>使い方は？</b>
 
 🔗 <b>メッセージのリンク</b>
 <code>https://t.me/canal/123</code>
-<code>https://t.me/c/1234567890/123</code>
 
 ⌨️ <b>チャンネル＋メッセージ番号</b>
 <code>@canal 123</code>
@@ -1197,13 +1100,12 @@ Du hast noch keine Anfragen. 📭
 📤 <b>転送したメディア</b>
 写真や動画をここに転送してください。保存できるファイルで返します。
 ━━━━━━━━━━━━━━
-🔐 <i>非公開・保護チャンネルはアカウント接続が必要です。<b>アカウントを接続</b>をタップ。</i>""",
+👇 <i>またはメニューから選んでください：</i>""",
         "help": """❓ <b>ヘルプ — SAVE AÍ</b>
 <i>ダウンロード方法は3つ：</i>
 ━━━━━━━━━━━━━━
 🔗 <b>1. メッセージのリンク</b>
 <code>https://t.me/canal/123</code>
-<code>https://t.me/c/1234567890/123</code>
 
 ⌨️ <b>2. チャンネル＋メッセージ番号</b>
 <code>@canal 123</code>
@@ -1217,7 +1119,7 @@ Du hast noch keine Anfragen. 📭
 /status — リクエスト一覧
 /suporte — サポートへ連絡
 /myid — あなたのTelegram ID</blockquote>
-🔐 <i>アカウント接続中は、非公開チャンネル・招待・保護コンテンツも通常どおり動きます。</i>""",
+🔒 <i>非公開チャンネル/グループや、所有者が保存をブロックしている場所からは取得できません。公開コンテンツのみです。</i>""",
         "plans": """💎 <b>SAVE AÍ プラン</b>
 <i>1日に使えるファイルがもっと増えます。</i>
 ━━━━━━━━━━━━━━
@@ -1243,7 +1145,7 @@ Du hast noch keine Anfragen. 📭
 🚀 今日もっと使いたい？上位プランへ：""",
         "error": """😕 <b>取得できませんでした</b>
 ━━━━━━━━━━━━━━
-メッセージ番号が存在しない、メディアがない、または接続中のアカウントにアクセス権がない可能性があります。
+メッセージ番号が存在しない、メディアがない、またはファイル/音声の可能性があります（公開プレビューは写真と動画のみ）。
 
 💡 <i>ヒント：メディアをここに転送すれば、保存できるファイルで返します。</i>""",
         "support": """🆘 <b>SAVE AÍ サポート</b>
@@ -1260,17 +1162,20 @@ Du hast noch keine Anfragen. 📭
 <i>その間も通常通り使えます。</i>""",
         "private": """🔒 <b>そのリンクは非公開です</b>
 ━━━━━━━━━━━━━━
-非公開チャンネル/グループから取得するには、先にアカウントを接続してください：/login
+非公開チャンネル/グループのリンク（<code>t.me/c/...</code> や招待）は取得できません。
 
-その後もう一度リンクを送ってください。✅""",
+✅ <b>公開</b>チャンネル/グループのみ対応しています：
+<code>https://t.me/canal/123</code>""",
         "protected": """🛡️ <b>保護されたコンテンツ</b>
 ━━━━━━━━━━━━━━
-そのチャンネル/グループは保存がブロックされています。それでも取得するには、アカウントを接続してください：/login
+そのチャンネル/グループは所有者が保存をブロックしているため、メディアを取得できません。😕
 
-その後もう一度リンクを送ってください。✅""",
+💡 <i>保護のない公開チャンネル/グループを試してください。</i>""",
         "unavailable": """🚫 <b>利用できない機能</b>
 ━━━━━━━━━━━━━━
-この機能はこのバージョンの Save Aí にはありません。📥""",
+この機能はこのバージョンの Save Aí にはありません。
+
+Telegramアカウントのログインや非公開/保護コンテンツへのアクセスはなく、<b>公開</b>チャンネル/グループのメディアのみです。📥""",
         "checkout_missing": """🧾 <b>あと少し！</b>
 ━━━━━━━━━━━━━━
 {plano} プランの決済はまだ設定されていません。😕
@@ -1296,9 +1201,9 @@ ID番号だけではチャンネルが分かりません。😅
 <code>@canal {id}</code>""",
         "not_found": """🔍 <b>チャンネルが見つかりません</b>
 ━━━━━━━━━━━━━━
-そのチャンネル/グループが見つかりません。😕
+その公開チャンネル/グループが見つかりません。😕
 
-名前と、接続中のアカウントにアクセス権があるかを確認してください。""",
+名前と<b>公開</b>設定を確認して、もう一度試してください。""",
         "choose_language": """🌐 <b>言語</b>
 <i>ボットの言語を選んでください：</i>
 ━━━━━━━━━━━━━━""",
@@ -1317,7 +1222,7 @@ ID番号だけではチャンネルが分かりません。😅
 ━━━━━━━━━━━━━━
 まだリクエストがありません。📭
 
-<i>リンクを送るか、メディアを転送して始めましょう！</i>""",
+<i>公開リンクを送るか、メディアを転送して始めましょう！</i>""",
         "myid": """🪪 <b>あなたのTELEGRAM ID</b>
 ━━━━━━━━━━━━━━
 <code>{id}</code>
@@ -1326,13 +1231,12 @@ ID番号だけではチャンネルが分かりません。😅
     },
     "zh": {
         "menu": """📥 <b>SAVE AÍ</b>
-<i>直接在这里下载公开、私人和禁止保存的频道和群组的照片、视频和文件。</i>
+<i>直接在这里下载公开频道和群组的照片、视频和文件，无需离开 Telegram。</i>
 ━━━━━━━━━━━━━━
 <b>怎么用？</b>
 
 🔗 <b>消息链接</b>
 <code>https://t.me/canal/123</code>
-<code>https://t.me/c/1234567890/123</code>
 
 ⌨️ <b>频道＋消息编号</b>
 <code>@canal 123</code>
@@ -1340,13 +1244,12 @@ ID番号だけではチャンネルが分かりません。😅
 📤 <b>转发的媒体</b>
 把照片或视频转发到这里，我会以可保存的文件形式返回。
 ━━━━━━━━━━━━━━
-🔐 <i>私人或受保护的频道需要连接账户。点<b>连接账户</b>。</i>""",
+👇 <i>或从下方菜单选择：</i>""",
         "help": """❓ <b>帮助 — SAVE AÍ</b>
 <i>三种下载方式，任你选：</i>
 ━━━━━━━━━━━━━━
 🔗 <b>1. 消息链接</b>
 <code>https://t.me/canal/123</code>
-<code>https://t.me/c/1234567890/123</code>
 
 ⌨️ <b>2. 频道＋消息编号</b>
 <code>@canal 123</code>
@@ -1360,7 +1263,7 @@ ID番号だけではチャンネルが分かりません。😅
 /status — 你的请求
 /suporte — 联系我们
 /myid — 你的 Telegram ID</blockquote>
-🔐 <i>连接账户后，私人频道、邀请链接和受保护内容都能正常使用。</i>""",
+🔒 <i>我无法从私人频道/群组或所有者禁止保存的地方获取——只有公开内容。</i>""",
         "plans": """💎 <b>SAVE AÍ 套餐</b>
 <i>每天更多文件，简单无忧。</i>
 ━━━━━━━━━━━━━━
@@ -1386,7 +1289,7 @@ ID番号だけではチャンネルが分かりません。😅
 🚀 今天想下更多？升级到更大的套餐：""",
         "error": """😕 <b>无法获取</b>
 ━━━━━━━━━━━━━━
-可能是消息编号不存在、没有媒体，或连接的账户没有访问权限。
+可能是消息编号不存在、没有媒体，或是文件/音频（公开预览只显示照片和视频）。
 
 💡 <i>提示：把媒体转发到这里，我会以可保存的文件返回。</i>""",
         "support": """🆘 <b>SAVE AÍ 支持</b>
@@ -1403,17 +1306,20 @@ ID番号だけではチャンネルが分かりません。😅
 <i>同时你可以照常使用机器人。</i>""",
         "private": """🔒 <b>该链接是私人的</b>
 ━━━━━━━━━━━━━━
-要从私人频道/群组获取，请先连接你的账户：/login
+私人频道/群组的链接（<code>t.me/c/...</code> 或邀请）我无法获取。
 
-然后再发一次链接。✅""",
+✅ 只支持<b>公开</b>频道/群组，像这样：
+<code>https://t.me/canal/123</code>""",
         "protected": """🛡️ <b>受保护的内容</b>
 ━━━━━━━━━━━━━━
-该频道/群组禁止保存。仍要获取，请连接你的账户：/login
+该频道/群组的所有者禁止保存，我无法从那里获取媒体。😕
 
-然后再发一次链接。✅""",
+💡 <i>试试没有这种保护的公开频道/群组。</i>""",
         "unavailable": """🚫 <b>功能不可用</b>
 ━━━━━━━━━━━━━━
-此功能不属于此版本的 Save Aí。📥""",
+此功能不属于此版本的 Save Aí。
+
+这里没有 Telegram 账户登录，也无法访问私人/受保护内容——只有<b>公开</b>频道/群组的媒体。📥""",
         "checkout_missing": """🧾 <b>就差一点！</b>
 ━━━━━━━━━━━━━━
 {plano} 套餐的付款尚未配置。😕
@@ -1439,9 +1345,9 @@ ID番号だけではチャンネルが分かりません。😅
 <code>@canal {id}</code>""",
         "not_found": """🔍 <b>找不到频道</b>
 ━━━━━━━━━━━━━━
-找不到该频道/群组。😕
+找不到该公开频道/群组。😕
 
-检查名称以及连接的账户是否有权限。""",
+检查名称以及它是否真的<b>公开</b>，然后重试。""",
         "choose_language": """🌐 <b>语言</b>
 <i>选择机器人语言：</i>
 ━━━━━━━━━━━━━━""",
@@ -1460,7 +1366,7 @@ ID番号だけではチャンネルが分かりません。😅
 ━━━━━━━━━━━━━━
 你还没有任何请求。📭
 
-<i>发送链接或转发媒体开始吧！</i>""",
+<i>发送公开链接或转发媒体开始吧！</i>""",
         "myid": """🪪 <b>你的 TELEGRAM ID</b>
 ━━━━━━━━━━━━━━
 <code>{id}</code>
@@ -1469,13 +1375,12 @@ ID番号だけではチャンネルが分かりません。😅
     },
     "th": {
         "menu": """📥 <b>SAVE AÍ</b>
-<i>ดาวน์โหลดรูป วิดีโอ และไฟล์จากช่องและกลุ่มสาธารณะ ส่วนตัว และที่บล็อกการบันทึก</i>
+<i>ดาวน์โหลดรูป วิดีโอ และไฟล์จากช่องและกลุ่มสาธารณะ — ที่นี่เลย ไม่ต้องออกจาก Telegram</i>
 ━━━━━━━━━━━━━━
 <b>ใช้ยังไง?</b>
 
 🔗 <b>ลิงก์ข้อความ</b>
 <code>https://t.me/canal/123</code>
-<code>https://t.me/c/1234567890/123</code>
 
 ⌨️ <b>ช่อง + เลขข้อความ</b>
 <code>@canal 123</code>
@@ -1483,13 +1388,12 @@ ID番号だけではチャンネルが分かりません。😅
 📤 <b>สื่อที่ส่งต่อ</b>
 ส่งต่อรูปหรือวิดีโอมาที่นี่ แล้วฉันจะส่งกลับเป็นไฟล์พร้อมบันทึก
 ━━━━━━━━━━━━━━
-🔐 <i>ช่องส่วนตัวหรือที่ป้องกันไว้ต้องเชื่อมบัญชี แตะ <b>เชื่อมบัญชี</b></i>""",
+👇 <i>หรือเลือกจากเมนูด้านล่าง:</i>""",
         "help": """❓ <b>ช่วยเหลือ — SAVE AÍ</b>
 <i>ดาวน์โหลดได้ 3 วิธี เลือกเลย:</i>
 ━━━━━━━━━━━━━━
 🔗 <b>1. ลิงก์ข้อความ</b>
 <code>https://t.me/canal/123</code>
-<code>https://t.me/c/1234567890/123</code>
 
 ⌨️ <b>2. ช่อง + เลขข้อความ</b>
 <code>@canal 123</code>
@@ -1503,7 +1407,7 @@ ID番号だけではチャンネルが分かりません。😅
 /status — คำขอของคุณ
 /suporte — คุยกับเรา
 /myid — ID Telegram ของคุณ</blockquote>
-🔐 <i>เมื่อเชื่อมบัญชีแล้ว ช่องส่วนตัว คำเชิญ และเนื้อหาที่ป้องกันไว้จะใช้ได้ตามปกติ</i>""",
+🔒 <i>ฉันดึงจากช่อง/กลุ่มส่วนตัวหรือที่เจ้าของบล็อกการบันทึกไม่ได้ — เฉพาะเนื้อหาสาธารณะเท่านั้น</i>""",
         "plans": """💎 <b>แพ็กเกจ SAVE AÍ</b>
 <i>ไฟล์ต่อวันมากขึ้น ไม่ยุ่งยาก</i>
 ━━━━━━━━━━━━━━
@@ -1529,7 +1433,7 @@ ID番号だけではチャンネルが分かりません。😅
 🚀 อยากได้เพิ่มวันนี้? อัปเกรดเป็นแพ็กเกจใหญ่กว่า:""",
         "error": """😕 <b>ดึงไม่ได้</b>
 ━━━━━━━━━━━━━━
-เลขข้อความอาจไม่มีอยู่ ไม่มีสื่อ หรือบัญชีที่เชื่อมไม่มีสิทธิ์เข้าถึง
+เลขข้อความอาจไม่มีอยู่ ไม่มีสื่อ หรือเป็นไฟล์/เสียง (ตัวอย่างสาธารณะแสดงเฉพาะรูปและวิดีโอ)
 
 💡 <i>เคล็ดลับ: ส่งต่อสื่อมาที่นี่ แล้วฉันจะส่งกลับเป็นไฟล์ให้บันทึก</i>""",
         "support": """🆘 <b>ฝ่ายสนับสนุน SAVE AÍ</b>
@@ -1546,17 +1450,20 @@ ID番号だけではチャンネルが分かりません。😅
 <i>ระหว่างนี้ใช้บอทต่อได้ตามปกติ</i>""",
         "private": """🔒 <b>ลิงก์นั้นเป็นส่วนตัว</b>
 ━━━━━━━━━━━━━━
-จะดึงจากช่อง/กลุ่มส่วนตัว ต้องเชื่อมบัญชีก่อน: /login
+ลิงก์จากช่อง/กลุ่มส่วนตัว (<code>t.me/c/...</code> หรือคำเชิญ) ฉันดึงไม่ได้
 
-แล้วส่งลิงก์มาอีกครั้ง ✅""",
+✅ ใช้ได้เฉพาะช่อง/กลุ่ม<b>สาธารณะ</b> แบบนี้:
+<code>https://t.me/canal/123</code>""",
         "protected": """🛡️ <b>เนื้อหาที่ป้องกันไว้</b>
 ━━━━━━━━━━━━━━
-ช่อง/กลุ่มนั้นบล็อกการบันทึกไว้ จะดึงให้ได้ก็ต้องเชื่อมบัญชี: /login
+ช่อง/กลุ่มนั้นเจ้าของบล็อกการบันทึกไว้ ฉันจึงดึงสื่อจากที่นั่นไม่ได้ 😕
 
-แล้วส่งลิงก์มาอีกครั้ง ✅""",
+💡 <i>ลองช่อง/กลุ่มสาธารณะที่ไม่มีการป้องกันแบบนั้น</i>""",
         "unavailable": """🚫 <b>ฟีเจอร์ใช้ไม่ได้</b>
 ━━━━━━━━━━━━━━
-ฟีเจอร์นี้ไม่มีใน Save Aí เวอร์ชันนี้ 📥""",
+ฟีเจอร์นี้ไม่มีใน Save Aí เวอร์ชันนี้
+
+ที่นี่ไม่มีการเข้าสู่ระบบบัญชี Telegram และเข้าถึงเนื้อหาส่วนตัว/ที่ป้องกันไว้ไม่ได้ — เฉพาะสื่อจากช่อง/กลุ่ม<b>สาธารณะ</b>เท่านั้น 📥""",
         "checkout_missing": """🧾 <b>เกือบเสร็จแล้ว!</b>
 ━━━━━━━━━━━━━━
 การชำระเงินแพ็กเกจ {plano} ยังไม่ได้ตั้งค่า 😕
@@ -1582,9 +1489,9 @@ ID番号だけではチャンネルが分かりません。😅
 <code>@canal {id}</code>""",
         "not_found": """🔍 <b>ไม่พบช่อง</b>
 ━━━━━━━━━━━━━━
-ไม่พบช่อง/กลุ่มนั้น 😕
+ไม่พบช่อง/กลุ่มสาธารณะนั้น 😕
 
-ตรวจสอบชื่อและว่าบัญชีที่เชื่อมมีสิทธิ์เข้าถึง""",
+ตรวจสอบชื่อและว่าเป็น<b>สาธารณะ</b>จริง แล้วลองอีกครั้ง""",
         "choose_language": """🌐 <b>ภาษา</b>
 <i>เลือกภาษาของบอท:</i>
 ━━━━━━━━━━━━━━""",
@@ -1603,7 +1510,7 @@ ID番号だけではチャンネルが分かりません。😅
 ━━━━━━━━━━━━━━
 คุณยังไม่มีคำขอ 📭
 
-<i>ส่งลิงก์หรือส่งต่อสื่อเพื่อเริ่มเลย!</i>""",
+<i>ส่งลิงก์สาธารณะหรือส่งต่อสื่อเพื่อเริ่มเลย!</i>""",
         "myid": """🪪 <b>ID TELEGRAM ของคุณ</b>
 ━━━━━━━━━━━━━━
 <code>{id}</code>
@@ -1611,12 +1518,6 @@ ID番号だけではチャンネルが分かりません。😅
 <i>แตะตัวเลขเพื่อคัดลอก</i>""",
     },
 }
-
-# preenchimento dos idiomas com o que faltar (cai no pt)
-for _codigo in IDIOMAS:
-    TEXTOS.setdefault(_codigo, {})
-    for _chave, _valor in TEXTOS["pt"].items():
-        TEXTOS[_codigo].setdefault(_chave, _valor)
 
 
 def t(idioma: str, chave: str, **kw) -> str:
@@ -1672,47 +1573,40 @@ def send(chat_id: int, text: str, botoes=None) -> None:
     api("sendMessage", payload, timeout=30)
 
 
+
+# Rótulos dos botões nos 10 idiomas (textos curtos: não cortam no celular).
 ROTULOS = {
     "pt": dict(planos="💎 Planos", meuplano="👤 Meu plano", idioma="🌐 Idioma",
                ajuda="❓ Ajuda", suporte="🆘 Suporte",
-               voltar="⬅️ Voltar ao menu", pagar="💳 Pagar agora",
-               entrar="🔐 Entrar na conta"),
+               voltar="⬅️ Voltar ao menu", pagar="💳 Pagar agora"),
     "en": dict(planos="💎 Plans", meuplano="👤 My plan", idioma="🌐 Language",
                ajuda="❓ Help", suporte="🆘 Support",
-               voltar="⬅️ Back to menu", pagar="💳 Pay now",
-               entrar="🔐 Connect account"),
+               voltar="⬅️ Back to menu", pagar="💳 Pay now"),
     "es": dict(planos="💎 Planes", meuplano="👤 Mi plan", idioma="🌐 Idioma",
                ajuda="❓ Ayuda", suporte="🆘 Soporte",
-               voltar="⬅️ Volver al menú", pagar="💳 Pagar ahora",
-               entrar="🔐 Conectar cuenta"),
+               voltar="⬅️ Volver al menú", pagar="💳 Pagar ahora"),
     "it": dict(planos="💎 Piani", meuplano="👤 Il mio piano", idioma="🌐 Lingua",
                ajuda="❓ Aiuto", suporte="🆘 Supporto",
-               voltar="⬅️ Torna al menu", pagar="💳 Paga ora",
-               entrar="🔐 Connetti account"),
+               voltar="⬅️ Torna al menu", pagar="💳 Paga ora"),
     "fr": dict(planos="💎 Plans", meuplano="👤 Mon plan", idioma="🌐 Langue",
                ajuda="❓ Aide", suporte="🆘 Support",
-               voltar="⬅️ Retour au menu", pagar="💳 Payer",
-               entrar="🔐 Connecter le compte"),
+               voltar="⬅️ Retour au menu", pagar="💳 Payer"),
     "de": dict(planos="💎 Pläne", meuplano="👤 Mein Plan", idioma="🌐 Sprache",
                ajuda="❓ Hilfe", suporte="🆘 Support",
-               voltar="⬅️ Zurück zum Menü", pagar="💳 Jetzt zahlen",
-               entrar="🔐 Konto verbinden"),
+               voltar="⬅️ Zurück zum Menü", pagar="💳 Jetzt zahlen"),
     "ru": dict(planos="💎 Планы", meuplano="👤 Мой план", idioma="🌐 Язык",
                ajuda="❓ Помощь", suporte="🆘 Поддержка",
-               voltar="⬅️ Назад в меню", pagar="💳 Оплатить",
-               entrar="🔐 Подключить аккаунт"),
+               voltar="⬅️ Назад в меню", pagar="💳 Оплатить"),
     "ja": dict(planos="💎 プラン", meuplano="👤 マイプラン", idioma="🌐 言語",
                ajuda="❓ ヘルプ", suporte="🆘 サポート",
-               voltar="⬅️ メニューに戻る", pagar="💳 今すぐ支払う",
-               entrar="🔐 アカウントを接続"),
+               voltar="⬅️ メニューに戻る", pagar="💳 今すぐ支払う"),
     "zh": dict(planos="💎 套餐", meuplano="👤 我的套餐", idioma="🌐 语言",
                ajuda="❓ 帮助", suporte="🆘 支持",
-               voltar="⬅️ 返回菜单", pagar="💳 立即付款",
-               entrar="🔐 连接账户"),
+               voltar="⬅️ 返回菜单", pagar="💳 立即付款"),
     "th": dict(planos="💎 แพ็กเกจ", meuplano="👤 แพ็กเกจของฉัน",
                idioma="🌐 ภาษา", ajuda="❓ ช่วยเหลือ",
                suporte="🆘 ฝ่ายสนับสนุน", voltar="⬅️ กลับไปเมนู",
-               pagar="💳 ชำระเงินเลย", entrar="🔐 เชื่อมบัญชี"),
+               pagar="💳 ชำระเงินเลย"),
 }
 BANDEIRAS = {"pt": "🇧🇷", "en": "🇬🇧", "es": "🇪🇸", "it": "🇮🇹", "fr": "🇫🇷",
              "de": "🇩🇪", "ru": "🇷🇺", "ja": "🇯🇵", "zh": "🇨🇳", "th": "🇹🇭"}
@@ -1720,7 +1614,7 @@ EMOJI_PLANO = {"free": "🆓", "bronze": "🥉", "silver": "🥈", "gold": "👑
 
 
 def rotulo(idioma: str, chave: str) -> str:
-    return ROTULOS.get(idioma, {}).get(chave) or ROTULOS["pt"][chave]
+    return ROTULOS.get(idioma, ROTULOS["en"])[chave]
 
 
 def _btn(texto: str, callback: str) -> dict:
@@ -1733,7 +1627,6 @@ def botoes_voltar(idioma: str):
 
 def botoes_menu(idioma: str):
     return [
-        [_btn(rotulo(idioma, "entrar"), "menu:login")],
         [_btn(rotulo(idioma, "planos"), "menu:planos"),
          _btn(rotulo(idioma, "meuplano"), "menu:meuplano")],
         [_btn(rotulo(idioma, "idioma"), "menu:idioma"),
@@ -1743,6 +1636,7 @@ def botoes_menu(idioma: str):
 
 
 def botoes_planos(idioma: str = "pt"):
+    """Um plano por linha, texto curto: nunca corta no celular."""
     return [
         [_btn("🥉 BRONZE · R$ 9,90", "buy:bronze")],
         [_btn("🥈 SILVER · R$ 19,90", "buy:silver")],
@@ -1771,6 +1665,8 @@ def botoes_ajuda(idioma: str):
 
 
 def editar(chat_id: int, message_id, text: str, botoes=None) -> None:
+    """Navegação editando a mesma mensagem (sem floodar o chat).
+    Sem message_id ou se a edição falhar, manda mensagem nova."""
     if message_id:
         payload = {"chat_id": chat_id, "message_id": message_id,
                    "text": text, "parse_mode": "HTML",
@@ -1783,6 +1679,7 @@ def editar(chat_id: int, message_id, text: str, botoes=None) -> None:
         if "not modified" in str(resp.get("description", "")):
             return
     send(chat_id, text, botoes)
+
 
 
 # ---------------------------------------------------------------- dados
@@ -1838,8 +1735,6 @@ def db(caminho=None) -> sqlite3.Connection:
             detalhe TEXT, criado_em TEXT);
         CREATE TABLE IF NOT EXISTS cache_entregas (
             chave TEXT PRIMARY KEY, tipo TEXT, valor TEXT, criado_em TEXT);
-        CREATE TABLE IF NOT EXISTS sessoes (
-            user_id INTEGER PRIMARY KEY, sessao TEXT NOT NULL, criado_em TEXT);
         """
     )
     conn.commit()
@@ -1860,37 +1755,6 @@ def set_state(conn, chave, valor):
     conn.commit()
 
 
-def apagar_state(conn, chave):
-    conn.execute("DELETE FROM estado WHERE chave=?", (chave,))
-    conn.commit()
-
-
-def db_get_sessao(user_id: int) -> str | None:
-    conn = db()
-    try:
-        row = conn.execute(
-            "SELECT sessao FROM sessoes WHERE user_id=?", (user_id,)).fetchone()
-        return row[0] if row else None
-    finally:
-        conn.close()
-
-
-def db_set_sessao(user_id: int, sessao: str | None):
-    conn = db()
-    try:
-        if sessao is None:
-            conn.execute("DELETE FROM sessoes WHERE user_id=?", (user_id,))
-        else:
-            conn.execute(
-                "INSERT INTO sessoes(user_id, sessao, criado_em) VALUES(?,?,?) "
-                "ON CONFLICT(user_id) DO UPDATE SET sessao=excluded.sessao",
-                (user_id, sessao, _iso(agora_sp())),
-            )
-        conn.commit()
-    finally:
-        conn.close()
-
-
 def config() -> dict:
     try:
         dados = json.loads(CONFIG_PATH.read_text())
@@ -1904,6 +1768,7 @@ def claim_code_hash() -> str | None:
 
 
 def checkout_url(plano: str) -> str:
+    """URL de checkout Cakto do plano, de config.json (vazia = não configurado)."""
     return str(config().get(f"checkout_{plano}") or "").strip()
 
 
@@ -1930,6 +1795,7 @@ def eh_dono(conn, user_id) -> bool:
 
 # ---------------------------------------------------------------- usuários
 def registrar_usuario(conn, quem: dict) -> dict:
+    """Cadastro automático pelo ID do Telegram; devolve o usuário."""
     user_id = int(quem["id"])
     agora = _iso(agora_sp())
     existente = conn.execute(
@@ -1973,6 +1839,7 @@ def idioma_de(conn, user_id: int) -> str:
 
 # ---------------------------------------------------------------- planos/cota
 def plano_atual(conn, user_id: int, agora: datetime | None = None) -> dict:
+    """Plano vigente; assinatura vencida volta pra FREE. Dono é ilimitado."""
     agora = agora or agora_sp()
     if eh_dono(conn, user_id):
         return {"plano": "gold", "limite": None, "fim": None, "dono": True}
@@ -2026,6 +1893,7 @@ def _garantir_uso(conn, user_id: int, dia: str):
 
 def reservar_cota(conn, user_id: int, qtd: int = 1,
                   dia: str | None = None) -> bool:
+    """Reserva cota antes de processar. False = cota do dia esgotada."""
     dia = dia or hoje_str()
     limite = plano_atual(conn, user_id)["limite"]
     uso = uso_dia(conn, user_id, dia)
@@ -2042,6 +1910,7 @@ def reservar_cota(conn, user_id: int, qtd: int = 1,
 
 def confirmar_entrega(conn, user_id: int, qtd: int = 1,
                       dia: str | None = None):
+    """Arquivo entregue: sai da reserva e entra na contagem do dia."""
     dia = dia or hoje_str()
     _garantir_uso(conn, user_id, dia)
     conn.execute(
@@ -2054,6 +1923,7 @@ def confirmar_entrega(conn, user_id: int, qtd: int = 1,
 
 def liberar_reserva(conn, user_id: int, qtd: int = 1,
                     dia: str | None = None):
+    """Falha no processamento: a reserva volta pra cota."""
     dia = dia or hoje_str()
     _garantir_uso(conn, user_id, dia)
     conn.execute(
@@ -2090,6 +1960,8 @@ def url_checkout_com_referencia(plano: str, referencia: str) -> str:
 def processar_pagamento_aprovado(conn, referencia: str, user_id: int,
                                  plano: str, valor: float | None = None,
                                  provedor: str = "cakto") -> dict:
+    """Notificação de compra aprovada (webhook futuro). Idempotente:
+    a mesma referência aprovada duas vezes ativa o plano uma vez só."""
     if plano not in PLANOS or plano == "free":
         raise ValueError(f"plano inválido: {plano}")
     existente = conn.execute(
@@ -2184,6 +2056,7 @@ def abrir_chamado(conn, user_id: int, texto: str) -> int:
 
 
 def responder_chamado(conn, chamado_id: int, autor_id: int, texto: str):
+    """Devolve o user_id dono do chamado, ou None se não existir/fechado."""
     row = conn.execute("SELECT * FROM suporte WHERE id=?",
                        (chamado_id,)).fetchone()
     if not row or row["status"] != "aberto":
@@ -2229,26 +2102,21 @@ def cache_set(conn, chave: str, tipo: str, valor: str):
 
 
 # ---------------------------------------------------------------- entrada
-LINK_PRIVADO = re.compile(
-    r"(?:t\.me|telegram\.me)/c/(\d+)/(\d+)", re.IGNORECASE)
-LINK_CONVITE = re.compile(
-    r"(?:t\.me|telegram\.me)/(?:\+|joinchat/)([A-Za-z0-9_-]+)", re.IGNORECASE)
 LINK_PUBLICO = re.compile(
     r"(?:https?://)?(?:t\.me|telegram\.me)/([A-Za-z][A-Za-z0-9_]{3,31})/(\d+)",
     re.IGNORECASE,
+)
+LINK_PRIVADO = re.compile(
+    r"(?:t\.me|telegram\.me)/(?:c/\d+|\+|joinchat/)", re.IGNORECASE
 )
 ARROBA_ID = re.compile(r"^@?([A-Za-z][A-Za-z0-9_]{3,31})[\s/]+(\d+)$")
 
 
 def interpretar_texto(texto: str):
-    """(tipo, alvo, message_id). tipo: privado|convite|publico|so_id|None."""
+    """(tipo, username, message_id); tipo: 'publico'|'privado'|'so_id'|None."""
     texto = (texto or "").strip()
-    m = LINK_PRIVADO.search(texto)
-    if m:
-        return ("privado", m.group(1), int(m.group(2)))
-    m = LINK_CONVITE.search(texto)
-    if m:
-        return ("convite", m.group(1), None)
+    if LINK_PRIVADO.search(texto):
+        return ("privado", None, None)
     m = LINK_PUBLICO.search(texto)
     if m:
         return ("publico", m.group(1), int(m.group(2)))
@@ -2260,8 +2128,9 @@ def interpretar_texto(texto: str):
     return (None, None, None)
 
 
-# ---------------------------------------------------------------- mídia (Bot API)
+# ---------------------------------------------------------------- mídia
 def extrair_midia(msg: dict):
+    """(file_id, file_unique_id, tipo) da mídia de uma mensagem, ou None."""
     if msg.get("photo"):
         maior = max(msg["photo"], key=lambda p: p.get("file_size") or 0)
         return (maior["file_id"], maior.get("file_unique_id"), "foto")
@@ -2278,7 +2147,10 @@ def extrair_midia(msg: dict):
 
 def devolver_midia(chat_id: int, msg: dict, idioma: str = "pt",
                    conn=None) -> bool:
-    """Reenvia a mídia recebida como arquivo. Sem trava de protected."""
+    """Reenvia a mídia recebida como arquivo. True só se entregou."""
+    if msg.get("has_protected_content"):
+        send(chat_id, t(idioma, "protected"))
+        return False
     midia = extrair_midia(msg)
     if not midia:
         return False
@@ -2308,6 +2180,7 @@ def devolver_midia(chat_id: int, msg: dict, idioma: str = "pt",
 
 
 def buscar_preview_publico(username: str, message_id: int):
+    """Plano B: prévia pública da página t.me/<canal>/<id> (foto/vídeo)."""
     url = f"https://t.me/{username}/{message_id}?embed=1"
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
     try:
@@ -2334,8 +2207,20 @@ def buscar_preview_publico(username: str, message_id: int):
 
 
 def trazer_do_link(chat_id: int, username: str, message_id: int,
-                   idioma: str = "pt", conn=None, avisar: bool = True) -> bool:
-    """Tenta cópia e prévia pública. Sem trava de protected."""
+                   idioma: str = "pt", conn=None) -> bool:
+    """Traz mídia de canal/grupo público. True só se entregou o arquivo."""
+    resp = api("getChat", {"chat_id": f"@{username}"}, timeout=30)
+    if not resp.get("ok"):
+        send(chat_id, t(idioma, "not_found"))
+        return False
+    chat = resp.get("result") or {}
+    if chat.get("has_protected_content"):
+        send(chat_id, t(idioma, "protected"))
+        if conn is not None:
+            log_evento(conn, "recusa_protegido", f"@{username}/{message_id}")
+        return False
+
+    # Cópia direta, com uma retentativa.
     for _ in range(2):
         resp = api(
             "copyMessage",
@@ -2347,6 +2232,7 @@ def trazer_do_link(chat_id: int, username: str, message_id: int,
             send(chat_id, t(idioma, "done"))
             return True
 
+    # Plano B: prévia pública (com cache e uma retentativa).
     chave_cache = f"preview:{username.lower()}/{message_id}"
     preview = cache_get(conn, chave_cache)
     if not preview:
@@ -2368,244 +2254,15 @@ def trazer_do_link(chat_id: int, username: str, message_id: int,
         if resp.get("ok"):
             return True
 
-    if avisar:
-        send(chat_id, t(idioma, "error"))
+    send(chat_id, t(idioma, "error"))
     return False
-
-
-# ---------------------------------------------------------------- MTProto
-_mt_loop: asyncio.AbstractEventLoop | None = None
-_mt_thread: threading.Thread | None = None
-_mt_clientes: dict[int, TelegramClient] = {}
-_mt_lock = threading.Lock()
-
-
-def _loop_mt() -> asyncio.AbstractEventLoop:
-    global _mt_loop, _mt_thread
-    with _mt_lock:
-        if _mt_loop is None:
-            _mt_loop = asyncio.new_event_loop()
-            _mt_thread = threading.Thread(
-                target=_mt_loop.run_forever, daemon=True)
-            _mt_thread.start()
-    return _mt_loop
-
-
-def _rodar(coro, timeout: int = 900):
-    return asyncio.run_coroutine_threadsafe(coro, _loop_mt()).result(timeout)
-
-
-def tem_sessao(user_id: int) -> bool:
-    return MT_ATIVO and bool(db_get_sessao(user_id))
-
-
-async def _cliente(user_id: int) -> TelegramClient | None:
-    c = _mt_clientes.get(user_id)
-    if c is None:
-        sessao = db_get_sessao(user_id)
-        if not sessao:
-            return None
-        c = TelegramClient(StringSession(sessao), API_ID, API_HASH)
-        _mt_clientes[user_id] = c
-    if not c.is_connected():
-        await c.connect()
-    try:
-        if not await c.is_user_authorized():
-            raise AuthKeyUnregisteredError(request=None)
-    except AuthKeyUnregisteredError:
-        _mt_clientes.pop(user_id, None)
-        db_set_sessao(user_id, None)
-        return None
-    return c
-
-
-async def _baixar(c, entidade, msg_id: int):
-    """Rebusca sempre: a referência de arquivo expira."""
-    for _ in range(4):
-        try:
-            msg = await c.get_messages(entidade, ids=msg_id)
-        except FloodWaitError as e:
-            await asyncio.sleep(e.seconds + 1)
-            continue
-        if not msg or not msg.media or isinstance(msg.media, MessageMediaWebPage):
-            return None, None
-        try:
-            caminho = await c.download_media(msg, file=tempfile.mkdtemp() + "/")
-        except FileReferenceExpiredError:
-            await asyncio.sleep(1.5)
-            continue
-        except FloodWaitError as e:
-            await asyncio.sleep(e.seconds + 1)
-            continue
-        except Exception:
-            return None, msg
-        if caminho:
-            return caminho, msg
-        await asyncio.sleep(1)
-    return None, None
-
-
-async def _mt_entregar(user_id: int, alvo: str, mid: int, convite: bool) -> bool:
-    c = await _cliente(user_id)
-    if not c:
-        return False
-
-    if convite:
-        from telethon.tl.functions.messages import CheckChatInviteRequest
-        try:
-            r = await c(CheckChatInviteRequest(alvo))
-        except Exception:
-            return False
-        entidade = getattr(r, "chat", None)
-        if entidade is None:
-            return False
-        mid = mid or 1
-    else:
-        try:
-            entidade = await c.get_entity(
-                PeerChannel(int(alvo)) if str(alvo).isdigit() else alvo)
-        except Exception:
-            return False
-
-    try:
-        lote = await c.get_messages(
-            entidade, ids=list(range(max(1, mid - 10), mid + 11)))
-    except FloodWaitError as e:
-        await asyncio.sleep(e.seconds + 1)
-        lote = await c.get_messages(entidade, ids=[mid])
-
-    lote = [x for x in lote
-            if x and x.media and not isinstance(x.media, MessageMediaWebPage)]
-    if not lote:
-        return False
-
-    ancora = next((x for x in lote if x.id == mid), lote[0])
-    grupo = getattr(ancora, "grouped_id", None)
-    lote = [x for x in lote
-            if getattr(x, "grouped_id", None) == grupo] if grupo else [ancora]
-    lote.sort(key=lambda x: x.id)
-
-    destino = BOT_ID or "me"
-    ok = False
-    for msg in lote:
-        try:
-            caminho, real = await _baixar(c, entidade, msg.id)
-            if not caminho:
-                continue
-            try:
-                nome = type(real.media).__name__
-                if nome == "MessageMediaPhoto":
-                    await c.send_file(destino, caminho, caption=MARCA_ENTREGA,
-                                      force_document=True)
-                elif getattr(real, "video", None):
-                    await c.send_file(destino, caminho, caption=MARCA_ENTREGA,
-                                      supports_streaming=True)
-                else:
-                    await c.send_file(destino, caminho, caption=MARCA_ENTREGA,
-                                      force_document=True)
-                ok = True
-            finally:
-                shutil.rmtree(os.path.dirname(caminho), ignore_errors=True)
-            await asyncio.sleep(1)
-        except FloodWaitError as e:
-            await asyncio.sleep(e.seconds + 1)
-        except (AuthKeyUnregisteredError, AuthKeyDuplicatedError,
-                UnauthorizedError):
-            _mt_clientes.pop(user_id, None)
-            db_set_sessao(user_id, None)
-            return False
-        except Exception:
-            continue
-    return ok
-
-
-def mt_entregar(user_id: int, alvo: str, mid: int, convite: bool = False) -> bool:
-    try:
-        return _rodar(_mt_entregar(user_id, alvo, mid, convite))
-    except Exception as e:
-        print(f"mt_entregar falhou: {e}", flush=True)
-        return False
-
-
-def mt_pedir_codigo(user_id: int, telefone: str) -> None:
-    async def _():
-        c = TelegramClient(StringSession(), API_ID, API_HASH)
-        await c.connect()
-        enviado = await c.send_code_request(telefone)
-        _mt_clientes[user_id] = c
-        return enviado.phone_code_hash
-
-    _rodar(_(), timeout=120)
-
-
-def mt_confirmar_codigo(user_id: int, codigo: str) -> bool:
-    """True = logado; False = precisa senha 2FA."""
-    conn = db()
-    try:
-        telefone = get_state(conn, f"login_phone:{user_id}")
-        hash_ = get_state(conn, f"login_hash:{user_id}")
-    finally:
-        conn.close()
-
-    async def _():
-        c = _mt_clientes.get(user_id)
-        if not c:
-            raise RuntimeError("sessão de login perdida")
-        try:
-            await c.sign_in(telefone, codigo.replace(" ", ""),
-                            phone_code_hash=hash_)
-            return True
-        except SessionPasswordNeededError:
-            return False
-
-    return _rodar(_(), timeout=120)
-
-
-def mt_confirmar_senha(user_id: int, senha: str) -> None:
-    async def _():
-        c = _mt_clientes.get(user_id)
-        if not c:
-            raise RuntimeError("sessão de login perdida")
-        await c.sign_in(password=senha)
-        db_set_sessao(user_id, c.session.save())
-
-    _rodar(_(), timeout=120)
-
-
-def mt_desconectar(user_id: int) -> None:
-    async def _():
-        c = _mt_clientes.pop(user_id, None)
-        if c:
-            try:
-                await c.log_out()
-            except Exception:
-                pass
-
-    try:
-        _rodar(_(), timeout=60)
-    except Exception:
-        pass
-    db_set_sessao(user_id, None)
-
-
-def mt_usuario(user_id: int) -> str | None:
-    async def _():
-        c = await _cliente(user_id)
-        if not c:
-            return None
-        eu = await c.get_me()
-        return eu.username or str(eu.id)
-
-    try:
-        return _rodar(_(), timeout=60)
-    except Exception:
-        return None
 
 
 # ---------------------------------------------------------------- fluxo c/ cota
 def processar_pedido(conn, chat_id: int, user_id: int, idioma: str,
                      tipo: str, detalhe: str, entregar) -> bool:
-    """Reserva cota antes, confirma na entrega e libera em falha."""
+    """Fila sequencial (o long polling processa um por vez) com reserva
+    de cota antes, confirmação na entrega e liberação em falha."""
     solicitacao_id = criar_solicitacao(conn, user_id, tipo, detalhe)
     if not reservar_cota(conn, user_id, 1):
         atualizar_solicitacao(conn, solicitacao_id, "sem_cota")
@@ -2682,13 +2339,11 @@ def texto_processorstatus(conn) -> str:
         "SELECT COUNT(*) FROM assinaturas WHERE ativa=1").fetchone()[0]
     erros = conn.execute(
         "SELECT COUNT(*) FROM logs WHERE nivel='erro'").fetchone()[0]
-    sessoes = conn.execute("SELECT COUNT(*) FROM sessoes").fetchone()[0]
     uptime_min = int((time.time() - INICIO_PROCESSO) // 60)
     return (
         "⚙️ <b>Processador</b>\n"
         f"Rodando há {uptime_min} min (fila sequencial, long polling)\n"
         f"Usuários cadastrados: {usuarios} · assinaturas ativas: {assinantes}\n"
-        f"Contas conectadas: {sessoes}\n"
         f"Solicitações: {contagens or 'nenhuma'}\n"
         f"Erros registrados: {erros}"
     )
@@ -2701,9 +2356,9 @@ def texto_securitycheck(conn) -> str:
         "🛡️ <b>Segurança</b>\n"
         f"Dono vinculado: {'sim' if dono_id(conn) else 'não'}\n"
         f"Código de vínculo configurado: {'sim' if cfg.get('claim_code_hash') else 'não'}\n"
-        f"Camada MTProto (API_ID/API_HASH): {'ativa' if MT_ATIVO else 'desligada'}\n"
-        "Link privado (t.me/c/, convite): aceito com conta conectada\n"
-        "Conteúdo protegido: aceito com conta conectada\n"
+        "Login de conta/QR/sessão: desativado (não existe nesta versão)\n"
+        "Link privado (t.me/c/, convite): recusado\n"
+        "Conteúdo protegido (has_protected_content): recusado\n"
         f"Checkouts Cakto configurados: {checkouts}"
     )
 
@@ -2720,12 +2375,13 @@ def _limpar_usuario_teste(conn):
 
 
 def testes_internos(conn, qual: str) -> str:
+    """Testes do admin com usuário descartável; não afeta cota de ninguém."""
     _limpar_usuario_teste(conn)
     registrar_usuario(conn, {"id": _USUARIO_TESTE, "language_code": "pt"})
     try:
         if qual == "testquota":
             resultados = [reservar_cota(conn, _USUARIO_TESTE) for _ in range(3)]
-            ok = resultados == [True, True, False]
+            ok = resultados == [True, True, False]  # FREE = 2/dia
             return f"🧪 testquota: reservas FREE 2/dia → {resultados} " \
                    f"{'✅' if ok else '❌'}"
         if qual == "testreservation":
@@ -2737,7 +2393,7 @@ def testes_internos(conn, qual: str) -> str:
                    f"{'✅' if ok else '❌'}"
         if qual == "testfailure":
             reservar_cota(conn, _USUARIO_TESTE)
-            liberar_reserva(conn, _USUARIO_TESTE)
+            liberar_reserva(conn, _USUARIO_TESTE)  # simula falha na entrega
             de_novo = reservar_cota(conn, _USUARIO_TESTE)
             confirmar_entrega(conn, _USUARIO_TESTE)
             uso = uso_dia(conn, _USUARIO_TESTE)
@@ -2758,11 +2414,11 @@ def testes_internos(conn, qual: str) -> str:
 
 
 # ---------------------------------------------------------------- updates
-COMANDOS_SEM_FUNCAO = {"loginqr"}
+COMANDOS_SEM_FUNCAO = {"login", "loginqr", "loginstatus", "securewebhook"}
 COMANDOS_ADMIN = {
     "processorstatus", "securitycheck", "testreset", "testquota",
     "testreservation", "testfailure", "canceloldprocess", "ativarplano",
-    "responder", "fecharsuporte",
+    "responder", "fecharsuporte", "atualizar",
 }
 
 
@@ -2786,13 +2442,6 @@ def tratar_callback(conn, callback: dict) -> None:
     elif dados.startswith("buy:"):
         tratar_buy(conn, chat_id, usuario["id"], idioma,
                    dados.split(":", 1)[1], message_id=message_id)
-    elif dados == "menu:login":
-        if not MT_ATIVO:
-            editar(chat_id, message_id, t(idioma, "mt_off"),
-                   botoes_voltar(idioma))
-            return
-        set_state(conn, f"login:{usuario['id']}", "telefone")
-        editar(chat_id, message_id, t(idioma, "login_phone"), None)
     elif dados == "menu:voltar":
         editar(chat_id, message_id, t(idioma, "menu"), botoes_menu(idioma))
     elif dados == "menu:planos":
@@ -2813,59 +2462,6 @@ def tratar_callback(conn, callback: dict) -> None:
                botoes_voltar(idioma))
 
 
-def tratar_login(conn, chat_id: int, user_id: int, idioma: str,
-                 texto: str) -> bool:
-    """Consome o texto se houver login em andamento. True = consumiu."""
-    etapa = get_state(conn, f"login:{user_id}")
-    if not etapa:
-        return False
-
-    if etapa == "telefone":
-        try:
-            mt_pedir_codigo(user_id, texto)
-        except Exception as e:
-            apagar_state(conn, f"login:{user_id}")
-            send(chat_id, t(idioma, "login_fail", erro=html.escape(str(e))))
-            return True
-        set_state(conn, f"login_phone:{user_id}", texto)
-        set_state(conn, f"login:{user_id}", "codigo")
-        send(chat_id, t(idioma, "login_code"))
-        return True
-
-    if etapa == "codigo":
-        try:
-            logado = mt_confirmar_codigo(user_id, texto)
-        except Exception as e:
-            apagar_state(conn, f"login:{user_id}")
-            send(chat_id, t(idioma, "login_fail", erro=html.escape(str(e))))
-            return True
-        if logado:
-            c = _mt_clientes.get(user_id)
-            if c:
-                db_set_sessao(user_id, c.session.save())
-            apagar_state(conn, f"login:{user_id}")
-            log_evento(conn, "conta_conectada", f"user={user_id}")
-            send(chat_id, t(idioma, "login_ok"), botoes_menu(idioma))
-        else:
-            set_state(conn, f"login:{user_id}", "senha")
-            send(chat_id, t(idioma, "login_2fa"))
-        return True
-
-    if etapa == "senha":
-        try:
-            mt_confirmar_senha(user_id, texto)
-        except Exception as e:
-            apagar_state(conn, f"login:{user_id}")
-            send(chat_id, t(idioma, "login_fail", erro=html.escape(str(e))))
-            return True
-        apagar_state(conn, f"login:{user_id}")
-        log_evento(conn, "conta_conectada", f"user={user_id}")
-        send(chat_id, t(idioma, "login_ok"), botoes_menu(idioma))
-        return True
-
-    return False
-
-
 def tratar_update(conn, update: dict) -> None:
     if update.get("callback_query"):
         tratar_callback(conn, update["callback_query"])
@@ -2878,11 +2474,6 @@ def tratar_update(conn, update: dict) -> None:
     quem = msg.get("from") or {}
     if not quem.get("id"):
         return
-
-    # mídia que a própria conta entregou volta como update: ignora o eco
-    if (msg.get("caption") or "").startswith(MARCA_ENTREGA):
-        return
-
     usuario = registrar_usuario(conn, quem)
     user_id = usuario["id"]
     idioma = usuario["idioma"]
@@ -2892,8 +2483,11 @@ def tratar_update(conn, update: dict) -> None:
     comando = partes[0].lstrip("/").split("@")[0].lower() if partes else ""
     arg = partes[1].strip() if len(partes) > 1 else ""
     admin = eh_dono(conn, user_id)
+    if admin and msg.get("document"):
+        if receber_main_py(conn, chat_id, msg):
+            return
 
-    # vínculo do dono por código
+    # Vínculo do dono por código (usuário comum se cadastra sem código).
     if comando == "start" and arg and not dono_id(conn):
         esperado = claim_code_hash()
         enviado = hashlib.sha256(arg.strip().upper().encode()).hexdigest()
@@ -2903,29 +2497,6 @@ def tratar_update(conn, update: dict) -> None:
             send(chat_id, "👑 <b>Pronto, você é o dono desse bot!</b> ✅\n\n"
                  + t(idioma, "menu"), botoes_menu(idioma))
             return
-
-    # login em andamento tem prioridade sobre qualquer outra coisa
-    if texto and not comando.startswith("/"):
-        if tratar_login(conn, chat_id, user_id, idioma, texto):
-            return
-
-    if comando == "login":
-        if not MT_ATIVO:
-            send(chat_id, t(idioma, "mt_off"), botoes_voltar(idioma))
-            return
-        set_state(conn, f"login:{user_id}", "telefone")
-        send(chat_id, t(idioma, "login_phone"))
-        return
-    if comando == "logout":
-        mt_desconectar(user_id)
-        log_evento(conn, "conta_desconectada", f"user={user_id}")
-        send(chat_id, t(idioma, "logout_ok"), botoes_voltar(idioma))
-        return
-    if comando in ("sessao", "loginstatus"):
-        nome = mt_usuario(user_id) if tem_sessao(user_id) else None
-        send(chat_id, t(idioma, "session_on", username=nome) if nome
-             else t(idioma, "session_off"), botoes_voltar(idioma))
-        return
 
     if comando in COMANDOS_SEM_FUNCAO:
         send(chat_id, t(idioma, "unavailable"), botoes_voltar(idioma))
@@ -2971,7 +2542,6 @@ def tratar_update(conn, update: dict) -> None:
                      f"{html.escape(r[2] or '')} — <i>{r[3]}</i>"
                      for r in linhas), botoes_voltar(idioma))
     elif comando == "cancel":
-        apagar_state(conn, f"login:{user_id}")
         n = cancelar_pendentes(conn, user_id=user_id)
         send(chat_id, t(idioma, "cancelled", n=n), botoes_voltar(idioma))
     elif comando == "suporte":
@@ -2987,6 +2557,7 @@ def tratar_update(conn, update: dict) -> None:
                        f"<code>{user_id}</code>:\n{html.escape(arg)}\n\n"
                        f"Responder: /responder {chamado_id} texto · "
                        f"Fechar: /fecharsuporte {chamado_id}")
+    # --- admin
     elif comando == "processorstatus":
         send(chat_id, texto_processorstatus(conn))
     elif comando == "securitycheck":
@@ -2997,6 +2568,22 @@ def tratar_update(conn, update: dict) -> None:
     elif comando == "canceloldprocess":
         n = cancelar_pendentes(conn, antigas_minutos=15)
         send(chat_id, f"Processos antigos cancelados: {n}.")
+    elif comando == "atualizar":
+        send(chat_id, "🔄 Conferindo seu GitHub…")
+        resultado = verificar_atualizacao(conn, avisar_dono=True)
+        if resultado == "igual":
+            send(chat_id, "✅ Já estou rodando a versão mais nova "
+                          "do seu GitHub. Nada pra atualizar.")
+        elif resultado == "sem_acesso":
+            send(chat_id, "⚠️ Não consegui baixar do GitHub. O "
+                          "repositório precisa estar <b>público</b> "
+                          "(Settings → General → Change visibility) "
+                          "pra eu ler o código sozinho.")
+        elif resultado == "erro_codigo":
+            send(chat_id, "⚠️ O código novo tem erro de sintaxe e "
+                          "eu <b>não apliquei</b> — continuo com a "
+                          "versão antiga funcionando. Corrige lá no "
+                          "GitHub e manda /atualizar de novo.")
     elif comando == "ativarplano":
         pedacos = arg.split()
         try:
@@ -3032,7 +2619,7 @@ def tratar_update(conn, update: dict) -> None:
             send(chat_id, f"Chamado #{arg} fechado. ✅")
         else:
             send(chat_id, "Uso: /fecharsuporte <id> (chamado aberto)")
-    # --- mídia encaminhada (protegida também é devolvida)
+    # --- mídia encaminhada (álbum: cada arquivo conta 1 na cota)
     elif extrair_midia(msg):
         grupo = msg.get("media_group_id")
         detalhe = f"album:{grupo}" if grupo else "encaminhada"
@@ -3041,59 +2628,203 @@ def tratar_update(conn, update: dict) -> None:
             lambda: devolver_midia(chat_id, msg, idioma, conn))
     # --- link / texto
     else:
-        tipo, alvo, message_id = interpretar_texto(texto)
+        tipo, username, message_id = interpretar_texto(texto)
         if tipo == "privado":
-            if not tem_sessao(user_id):
-                log_evento(conn, "recusa_privado", f"user={user_id}")
-                send(chat_id, t(idioma, "private"), botoes_voltar(idioma))
-                return
-            send(chat_id, t(idioma, "searching_conta"))
-            processar_pedido(
-                conn, chat_id, user_id, idioma, "link_privado",
-                f"c/{alvo}/{message_id}",
-                lambda: mt_entregar(user_id, alvo, message_id))
-        elif tipo == "convite":
-            if not tem_sessao(user_id):
-                send(chat_id, t(idioma, "private"), botoes_voltar(idioma))
-                return
-            send(chat_id, t(idioma, "searching_conta"))
-            processar_pedido(
-                conn, chat_id, user_id, idioma, "convite", f"+{alvo}",
-                lambda: mt_entregar(user_id, alvo, 0, convite=True))
+            log_evento(conn, "recusa_privado", f"user={user_id}")
+            send(chat_id, t(idioma, "private"), botoes_voltar(idioma))
         elif tipo == "so_id":
             send(chat_id, t(idioma, "only_id", id=message_id),
                  botoes_voltar(idioma))
         elif tipo == "publico":
             send(chat_id, t(idioma, "searching"))
-
-            def entregar():
-                if trazer_do_link(chat_id, alvo, message_id, idioma, conn,
-                                  avisar=not tem_sessao(user_id)):
-                    return True
-                if tem_sessao(user_id):
-                    if mt_entregar(user_id, alvo, message_id):
-                        return True
-                    send(chat_id, t(idioma, "error"))
-                return False
-
-            processar_pedido(conn, chat_id, user_id, idioma, "link",
-                             f"@{alvo}/{message_id}", entregar)
+            processar_pedido(
+                conn, chat_id, user_id, idioma, "link",
+                f"@{username}/{message_id}",
+                lambda: trazer_do_link(chat_id, username, message_id,
+                                       idioma, conn))
         elif texto:
             send(chat_id, t(idioma, "menu"), botoes_menu(idioma))
 
 
-def main() -> None:
-    global BOT_ID
-    if MT_ATIVO:
-        _loop_mt()
-        resp = api("getMe", timeout=30)
-        if resp.get("ok"):
-            BOT_ID = (resp.get("result") or {}).get("id")
-    else:
-        print("MTProto desligado: defina API_ID e API_HASH.", flush=True)
+AJUDA = TEXTOS["pt"]["help"]
 
+
+
+# --------------------------------- auto-atualização pelo GitHub (dono)
+GITHUB_REPO = "OytavoAnjo/save-ai-bot"
+AUTO_UPDATE_VERSAO = 1797881969
+
+
+def _baixar_main_github() -> bytes | None:
+    """Baixa o main.py do GitHub do dono (repo público ou com token)."""
+    token = str(config().get("github_token") or "").strip()
+    if token:
+        url = f"https://api.github.com/repos/{GITHUB_REPO}/contents/main.py"
+        req = urllib.request.Request(url, headers={
+            "Authorization": f"Bearer {token}",
+            "Accept": "application/vnd.github.raw+json",
+            "User-Agent": "SaveAiBot/1.0"})
+    else:
+        url = (f"https://raw.githubusercontent.com/{GITHUB_REPO}"
+               "/main/main.py")
+        req = urllib.request.Request(
+            url, headers={"User-Agent": "SaveAiBot/1.0"})
+    # baixa em pedaços com Range: o proxy corta arquivo grande
+    dados = b""
+    ultimo_erro = None
+    for _ in range(30):
+        cabecalhos = dict(req.headers)
+        if dados:
+            cabecalhos["Range"] = f"bytes={len(dados)}-"
+        pedido = urllib.request.Request(req.full_url,
+                                        headers=cabecalhos)
+        try:
+            with urllib.request.urlopen(pedido, timeout=30) as resp:
+                total = resp.headers.get("Content-Range", "")
+                pedaco = resp.read()
+                dados += pedaco
+                if "/" in total:
+                    esperado = int(total.rsplit("/", 1)[1])
+                    if len(dados) >= esperado:
+                        return dados[:esperado]
+                    continue
+                return dados
+        except Exception as e:
+            parcial = getattr(e, "partial", None)
+            if parcial:
+                dados += parcial
+                continue
+            ultimo_erro = e
+            time.sleep(2)
+    print(f"auto-update: falha ao baixar do GitHub: {ultimo_erro}",
+          flush=True)
+    return None  # incompleto: nunca aplicar pedaço
+
+
+def receber_main_py(conn, chat_id, msg):
+    """Dono manda o main.py como arquivo: valida, aplica e reinicia."""
+    doc = msg.get("document") or {}
+    nome = (doc.get("file_name") or "").lower()
+    if not nome.endswith(".py"):
+        return False
+    send(chat_id, "📥 Recebi o arquivo. Conferindo o código…")
+    info = api("getFile", {"file_id": doc["file_id"]}, timeout=30)
+    caminho = (info.get("result") or {}).get("file_path")
+    if not caminho:
+        send(chat_id, "⚠️ Não consegui baixar o arquivo do Telegram.")
+        return True
+    from dynamic_credentials import dynamic_credential_entry
+    entry = dynamic_credential_entry(CREDENTIAL_NAME)
+    url = f"https://{API_HOST}/file/bot{entry['surrogate']}/{caminho}"
+    try:
+        with urllib.request.urlopen(
+                urllib.request.Request(url), timeout=60) as r:
+            novo = r.read()
+    except Exception:
+        send(chat_id, "⚠️ Falha ao baixar o arquivo. Tenta de novo.")
+        return True
+    texto = novo.decode("utf-8", "ignore")
+    try:
+        compile(texto, "main.py", "exec")
+    except Exception as e:
+        send(chat_id, f"⚠️ <b>Código com erro de sintaxe, não apliquei.</b>\n"
+                      f"<code>{html.escape(str(e))}</code>\n"
+                      "Corrige e manda de novo — continuo rodando a "
+                      "versão atual.")
+        return True
+    # sobe a versão pra auto-atualização do GitHub não reverter
+    versao = int(time.time())
+    if re.search(r"AUTO_UPDATE_VERSAO = \d+", texto):
+        texto = re.sub(r"AUTO_UPDATE_VERSAO = \d+",
+                       f"AUTO_UPDATE_VERSAO = {versao}", texto, count=1)
+        novo = texto.encode()
+    atual_path = Path(__file__).resolve()
+    atual_path.with_suffix(".py.bak").write_bytes(atual_path.read_bytes())
+    atual_path.write_bytes(novo)
+    log_evento(conn, "main_py_recebido", f"bytes={len(novo)}")
+    # tenta subir pro GitHub se houver token configurado
+    subiu = ""
+    token = config().get("github_token")
+    if token:
+        try:
+            import base64 as _b64
+            atual_gh = api_github = None
+            req = urllib.request.Request(
+                f"https://api.github.com/repos/{GITHUB_REPO}/contents/main.py",
+                headers={"Authorization": f"Bearer {token}",
+                         "User-Agent": "SaveAiBot/1.0"})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                sha = json.loads(r.read()).get("sha")
+            corpo = json.dumps({
+                "message": "Atualização enviada pelo dono via Telegram",
+                "content": _b64.b64encode(novo).decode(),
+                "sha": sha}).encode()
+            req = urllib.request.Request(
+                f"https://api.github.com/repos/{GITHUB_REPO}/contents/main.py",
+                data=corpo, method="PUT",
+                headers={"Authorization": f"Bearer {token}",
+                         "User-Agent": "SaveAiBot/1.0",
+                         "Content-Type": "application/json"})
+            with urllib.request.urlopen(req, timeout=60) as r:
+                r.read()
+            subiu = " Também subi pro seu GitHub. ✅"
+        except Exception:
+            subiu = (" (Não consegui subir pro GitHub agora, mas o "
+                     "código já está aplicado aqui.)")
+    send(chat_id, "✅ <b>Código novo aplicado!</b> Backup da versão "
+                  f"anterior guardado.{subiu} Reiniciando com ele… 🔄")
+    os.execv(sys.executable, [sys.executable, str(atual_path)])
+    return True
+
+
+def verificar_atualizacao(conn=None, avisar_dono=False) -> str:
+    """Se o main.py do GitHub mudou, aplica e reinicia sozinho."""
+    novo = _baixar_main_github()
+    if not novo:
+        return "sem_acesso"
+    atual_path = Path(__file__).resolve()
+    atual = atual_path.read_bytes()
+    if hashlib.sha256(novo).hexdigest() == \
+            hashlib.sha256(atual).hexdigest():
+        return "igual"
+    texto_novo = novo.decode("utf-8", "ignore")
+    m = re.search(r"AUTO_UPDATE_VERSAO = (\d+)", texto_novo)
+    versao_nova = int(m.group(1)) if m else 0
+    if versao_nova < AUTO_UPDATE_VERSAO:
+        return "igual"  # cache velho do GitHub: nunca voltar versão
+    try:
+        compile(texto_novo, "main.py", "exec")
+    except Exception as e:
+        if conn is not None:
+            log_evento(conn, "auto_update_recusado", str(e),
+                       nivel="erro")
+        return "erro_codigo"
+    atual_path.with_suffix(".py.bak").write_bytes(atual)
+    atual_path.write_bytes(novo)
+    if conn is not None:
+        log_evento(conn, "auto_update_aplicado", f"bytes={len(novo)}")
+        dono = dono_id(conn)
+        if dono and avisar_dono:
+            send(dono, "🔄 <b>Atualização aplicada!</b> Baixei seu "
+                       "código novo do GitHub e estou reiniciando "
+                       "com ele. ✅")
+    os.execv(sys.executable, [sys.executable, str(atual_path)])
+    return "aplicado"
+
+
+def _loop_auto_update():
+    while True:
+        time.sleep(300)  # confere a cada 5 minutos
+        try:
+            verificar_atualizacao(db(), avisar_dono=True)
+        except Exception:
+            pass
+
+
+def main() -> None:
     conn = db()
     offset = int(get_state(conn, "offset", "0"))
+    threading.Thread(target=_loop_auto_update, daemon=True).start()
     print("Save Aí rodando (long polling)…", flush=True)
     while True:
         try:
